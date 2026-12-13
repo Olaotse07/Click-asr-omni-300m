@@ -11,8 +11,8 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 # Official IPA / Khoekhoegowab Unicode click letters:
 #   U+01C0 LATIN LETTER DENTAL CLICK       (ǀ)
