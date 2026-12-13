@@ -1,32 +1,35 @@
-"""Deterministic JSONL manifest builder for all 6 datasets + Stage 1/Stage 2 mergers.
+"""Deterministic JSONL manifest builder for all datasets + Stage 1/Stage 2 mergers.
 
-Enforces every data-hygiene rule from README.md:
-- `basis-ai/basis-click-speech`: skips unscripted `conversation`, joins `speakers.jsonl`,
-  strips `[cue]` tags from `emotion-single`, filters duration-to-character-rate outliers,
+Aligned with verified Hugging Face repository schemas:
+- `basis-ai/basis-click-speech`: 13 scripted `<part>-<lang>` configs
+  (`emotion-series-{naq,nd,ss,xh,zu}`, `emotion-single-{naq,xh,zu}`, `read-{naq,nd,ss,xh,zu}`),
+  `split="train"`, columns `audio` (48 kHz), `given_line`, `speaker_id`.
+  Skips unscripted `conversation`, strips `[cue]` tags, filters CPS outliers,
   85/5/10 speaker-disjoint split stratified by language.
-- `dsfsi-anv/multilingual-nchlt-dataset`: canonicalizes speaker IDs across NCHLT + Aux1/Aux2
-  to eliminate known speaker overlap with original NCHLT test sets, deduplicates rows,
-  and supports `--max-hours-per-lang` capping.
-- `dsfsi-anv/za-african-next-voices` (Swivuriso): streams a capped balanced slice
-  (default 12h/lang) so we NEVER download all 831 GB.
-- `rareRabbit/lwazi-asr-corpus-compressed`: marks `is_telephony=True`, resamples 8 kHz -> 16 kHz
-  (preserving the 4 kHz narrowband cutoff), strictly speaker-disjoint train/dev/test.
-- `google/fleurs` & `ODYSSEYAILABS/odyssey-sa-voice-corpus-v0.1`: strictly eval-only (`split="test"`).
-
-Usage examples:
-  uv run python scripts/prepare_manifests.py fleurs --audio-dir data/audio/fleurs --out-dir manifests
-  uv run python scripts/prepare_manifests.py lwazi --audio-dir data/audio/lwazi --out-dir manifests
-  uv run python scripts/prepare_manifests.py nchlt --audio-dir data/audio/nchlt --out-dir manifests --max-hours-per-lang 30
-  uv run python scripts/prepare_manifests.py basis --audio-dir data/audio/basis --out-dir manifests
-  uv run python scripts/prepare_manifests.py swivuriso --audio-dir data/audio/swivuriso --out-dir manifests --max-hours-per-lang 12
-  uv run python scripts/prepare_manifests.py combine --stage stage2 --manifests-dir manifests --out-dir manifests
+- `dsfsi-anv/multilingual-nchlt-dataset`: 10 per-language configs
+  (`afr, nbl, nso, sot, ssw, tsn, tso, ven, xho, zul`), splits `train/validation/test`,
+  columns `filename`, `speaker`, `text`, `audio`, `language_code`.
+  Canonicalizes speaker IDs across NCHLT + Aux1/Aux2 to eliminate speaker overlap.
+- `dsfsi-anv/za-african-next-voices-compressed` (Swivuriso): 7 per-language configs
+  (`nbl, sot, tsn, tso, ven, xho, zul`), splits `train/dev/dev_test`,
+  columns `audio` (48 kHz opus), `transcript`, `recorder_uuid`, `audio_id`, `duration`.
+  Streams a capped balanced slice (default 12h/lang) so we never download all 831 GB.
+- `rareRabbit/lwazi-asr-corpus-compressed`: `metadata.csv` + `lwazi_asr_corpus_compressed.zip`,
+  columns `file_name, Language, Audio, duration, transcription`; speaker ID extracted from
+  `Path(Audio).parent.name`; marks `is_telephony=True` and resamples 8 kHz -> 16 kHz.
+- `google/fleurs`: direct `hf_hub_download` of `data/{cfg}/test.tsv` + `audio/test.tar.gz`
+  (immune to `datasets` v5 loading-script removal); eval-only (`split="test"`).
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import logging
+import tarfile
+import zipfile
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -58,7 +61,7 @@ logger = logging.getLogger(__name__)
 
 TARGET_SR = 16000
 
-# FLEURS evaluation configs mapped to canonical ISO 639-3
+# Verified FLEURS evaluation configs mapped to canonical ISO 639-3
 FLEURS_LANG_CONFIGS: dict[str, str] = {
     "af_za": "afr",
     "zu_za": "zul",
@@ -67,11 +70,40 @@ FLEURS_LANG_CONFIGS: dict[str, str] = {
     "en_us": "eng",
 }
 
-# Swivuriso 7 SA languages
-SWIVURISO_LANGS: tuple[str, ...] = ("zul", "xho", "sot", "tsn", "tso", "nbl", "ven")
+# Verified 10 configs in `dsfsi-anv/multilingual-nchlt-dataset`
+NCHLT_LANG_CONFIGS: tuple[str, ...] = (
+    "afr",
+    "nbl",
+    "nso",
+    "sot",
+    "ssw",
+    "tsn",
+    "tso",
+    "ven",
+    "xho",
+    "zul",
+)
 
-# Basis click-speech scripted sub-splits (explicitly skipping unscripted `conversation`)
-BASIS_SCRIPTED_SPLITS: frozenset[str] = frozenset({"read", "emotion-series", "emotion-single"})
+# Verified 7 configs in `dsfsi-anv/za-african-next-voices-compressed`
+SWIVURISO_LANGS: tuple[str, ...] = ("nbl", "sot", "tsn", "tso", "ven", "xho", "zul")
+
+# Verified 13 scripted configs in `basis-ai/basis-click-speech`
+# (explicitly skips unscripted `conversation`; note `ss` and `nd` have no `emotion-single`)
+BASIS_SCRIPTED_CONFIGS: tuple[tuple[str, str, str], ...] = (
+    ("emotion-series-naq", "emotion-series", "naq"),
+    ("emotion-series-nd", "emotion-series", "nde"),
+    ("emotion-series-ss", "emotion-series", "ssw"),
+    ("emotion-series-xh", "emotion-series", "xho"),
+    ("emotion-series-zu", "emotion-series", "zul"),
+    ("emotion-single-naq", "emotion-single", "naq"),
+    ("emotion-single-xh", "emotion-single", "xho"),
+    ("emotion-single-zu", "emotion-single", "zul"),
+    ("read-naq", "read", "naq"),
+    ("read-nd", "read", "nde"),
+    ("read-ss", "read", "ssw"),
+    ("read-xh", "read", "xho"),
+    ("read-zu", "read", "zul"),
+)
 
 
 def _extract_audio_array(audio_obj: Any) -> tuple[np.ndarray, int]:
@@ -80,7 +112,6 @@ def _extract_audio_array(audio_obj: Any) -> tuple[np.ndarray, int]:
         arr = np.asarray(audio_obj["array"], dtype=np.float32)
         sr = int(audio_obj["sampling_rate"])
     elif hasattr(audio_obj, "get_all_samples"):
-        # torchcodec AudioDecoder (datasets v4+)
         samples = audio_obj.get_all_samples()
         arr = samples.data.numpy()
         if arr.ndim == 2:
@@ -88,8 +119,6 @@ def _extract_audio_array(audio_obj: Any) -> tuple[np.ndarray, int]:
         arr = np.asarray(arr, dtype=np.float32)
         sr = int(samples.sample_rate)
     elif isinstance(audio_obj, dict) and "bytes" in audio_obj and audio_obj["bytes"] is not None:
-        import io
-
         arr, sr = sf.read(io.BytesIO(audio_obj["bytes"]), dtype="float32", always_2d=False)
     elif isinstance(audio_obj, dict) and "path" in audio_obj and audio_obj["path"]:
         arr, sr = sf.read(audio_obj["path"], dtype="float32", always_2d=False)
@@ -101,16 +130,35 @@ def _extract_audio_array(audio_obj: Any) -> tuple[np.ndarray, int]:
     return arr, sr
 
 
+def _save_wav_bytes_16k(
+    audio_bytes: bytes,
+    out_wav_path: Path,
+    *,
+    target_sr: int = TARGET_SR,
+) -> float:
+    """Decode audio bytes, resample to 16 kHz mono WAV if needed, and return duration_sec."""
+    if out_wav_path.exists():
+        return float(sf.info(str(out_wav_path)).duration)
+
+    arr, sr = sf.read(io.BytesIO(audio_bytes), dtype="float32", always_2d=False)
+    if arr.ndim == 2:
+        arr = np.mean(arr, axis=1, dtype=np.float32)
+    if sr != target_sr:
+        arr = resample_audio(arr, sr, target_sr)
+    out_wav_path.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(str(out_wav_path), arr, target_sr, subtype="PCM_16")
+    return float(arr.shape[0]) / float(target_sr)
+
+
 def _save_wav_16k(
     audio_obj: Any,
     out_wav_path: Path,
     *,
     target_sr: int = TARGET_SR,
 ) -> float:
-    """Resample audio to 16 kHz mono WAV (if not already cached) and return duration_sec."""
+    """Resample HF audio object to 16 kHz mono WAV (cached) and return duration_sec."""
     if out_wav_path.exists():
-        info = sf.info(str(out_wav_path))
-        return float(info.duration)
+        return float(sf.info(str(out_wav_path)).duration)
 
     arr, sr = _extract_audio_array(audio_obj)
     if sr != target_sr:
@@ -127,6 +175,14 @@ def _pick_first_present(row: dict[str, Any], candidates: tuple[str, ...], defaul
     return default
 
 
+def parse_lwazi_speaker_id(audio_rel_path: str, lang: str) -> str:
+    """Extract canonical Lwazi speaker ID from `Audio` path (e.g. `.../isindebele_001/file.wav`)."""
+    parent_name = Path(audio_rel_path).parent.name
+    if not parent_name or parent_name == ".":
+        parent_name = Path(audio_rel_path).stem
+    return canonicalize_speaker_id("lwazi", parent_name, lang=lang)
+
+
 def prepare_fleurs(
     audio_dir: Path,
     out_dir: Path,
@@ -135,8 +191,8 @@ def prepare_fleurs(
     limit_per_lang: int | None = None,
     norm_cfg: NormalizationConfig,
 ) -> Path:
-    """Build strictly eval-only FLEURS test manifest (zero-leakage public benchmark)."""
-    from datasets import load_dataset
+    """Build strictly eval-only FLEURS test manifest directly from Hub TSV + tar.gz."""
+    from huggingface_hub import hf_hub_download
 
     selected_configs = (
         {k: v for k, v in FLEURS_LANG_CONFIGS.items() if v in {canonicalize_lang(x) for x in langs}}
@@ -146,35 +202,60 @@ def prepare_fleurs(
 
     records: list[ManifestRecord] = []
     for cfg_name, iso in selected_configs.items():
-        logger.info("Loading google/fleurs (%s -> %s, split=test)...", cfg_name, iso)
-        ds = load_dataset("google/fleurs", cfg_name, split="test")
-        for idx, row in enumerate(tqdm(ds, desc=f"FLEURS {iso}")):
-            if limit_per_lang is not None and idx >= limit_per_lang:
-                break
-            raw_text = str(_pick_first_present(row, ("transcription", "raw_transcription", "text"), ""))
-            norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
-            if not norm_text:
-                continue
-            rec_id = f"fleurs_{iso}_{row.get('id', idx)}"
-            wav_path = audio_dir / iso / f"{rec_id}.wav"
-            dur = _save_wav_16k(row["audio"], wav_path)
-            spk = canonicalize_speaker_id("fleurs", str(row.get("id", idx)), lang=iso)
-            records.append(
-                ManifestRecord(
-                    id=rec_id,
-                    audio_path=str(wav_path),
-                    text=norm_text,
-                    raw_text=raw_text,
-                    lang=iso,
-                    speaker_id=spk,
-                    dataset="fleurs",
-                    split="test",
-                    duration_sec=round(dur, 4),
-                    sample_rate=TARGET_SR,
-                    is_telephony=False,
-                    sub_split=cfg_name,
+        logger.info("Downloading google/fleurs %s test TSV + audio archive...", cfg_name)
+        tsv_path = hf_hub_download("google/fleurs", f"data/{cfg_name}/test.tsv", repo_type="dataset")
+        tar_path = hf_hub_download(
+            "google/fleurs", f"data/{cfg_name}/audio/test.tar.gz", repo_type="dataset"
+        )
+
+        # Parse TSV: id \t file_name \t raw_transcription \t transcription \t ...
+        rows_by_file: dict[str, tuple[str, str]] = {}
+        with open(tsv_path, encoding="utf-8") as fh:
+            for line_idx, line in enumerate(fh):
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) < 4:
+                    continue
+                utt_id, fname, raw_txt = parts[0], parts[1], parts[2]
+                rows_by_file[Path(fname).name] = (utt_id or str(line_idx), raw_txt)
+
+        added = 0
+        with tarfile.open(tar_path, "r:gz") as tf:
+            for member in tqdm(tf, desc=f"FLEURS {iso}"):
+                if not member.isfile():
+                    continue
+                if limit_per_lang is not None and added >= limit_per_lang:
+                    break
+                basename = Path(member.name).name
+                if basename not in rows_by_file:
+                    continue
+                utt_id, raw_text = rows_by_file[basename]
+                norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
+                if not norm_text:
+                    continue
+                extracted = tf.extractfile(member)
+                if extracted is None:
+                    continue
+                rec_id = f"fleurs_{iso}_{utt_id}_{Path(basename).stem}"
+                wav_path = audio_dir / iso / f"{rec_id}.wav"
+                dur = _save_wav_bytes_16k(extracted.read(), wav_path)
+                spk = canonicalize_speaker_id("fleurs", f"{utt_id}_{Path(basename).stem}", lang=iso)
+                records.append(
+                    ManifestRecord(
+                        id=rec_id,
+                        audio_path=str(wav_path),
+                        text=norm_text,
+                        raw_text=raw_text,
+                        lang=iso,
+                        speaker_id=spk,
+                        dataset="fleurs",
+                        split="test",
+                        duration_sec=round(dur, 4),
+                        sample_rate=TARGET_SR,
+                        is_telephony=False,
+                        sub_split=cfg_name,
+                    )
                 )
-            )
+                added += 1
 
     out_path = out_dir / "fleurs_test.jsonl"
     write_manifest(records, out_path)
@@ -194,61 +275,79 @@ def prepare_lwazi(
     limit: int | None = None,
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
-    """Build strictly speaker-disjoint 8 kHz telephony splits from `rareRabbit/lwazi-asr-corpus-compressed`."""
-    from datasets import load_dataset
+    """Build speaker-disjoint 8 kHz telephony splits from `rareRabbit/lwazi-asr-corpus-compressed`."""
+    from huggingface_hub import hf_hub_download
 
-    logger.info("Loading rareRabbit/lwazi-asr-corpus-compressed...")
-    ds_dict = load_dataset("rareRabbit/lwazi-asr-corpus-compressed")
+    logger.info("Downloading rareRabbit/lwazi-asr-corpus-compressed metadata + zip...")
+    csv_path = hf_hub_download(
+        "rareRabbit/lwazi-asr-corpus-compressed", "metadata.csv", repo_type="dataset"
+    )
+    zip_path = hf_hub_download(
+        "rareRabbit/lwazi-asr-corpus-compressed",
+        "lwazi_asr_corpus_compressed.zip",
+        repo_type="dataset",
+    )
+
     records: list[ManifestRecord] = []
     skipped = 0
 
-    for split_name, ds in ds_dict.items():
-        for idx, row in enumerate(tqdm(ds, desc=f"Lwazi ({split_name})")):
-            if limit is not None and len(records) >= limit:
-                break
-            lang_raw = _pick_first_present(row, ("language", "lang", "locale", "iso_code"))
-            if not lang_raw:
-                skipped += 1
-                continue
-            try:
-                iso = canonicalize_lang(str(lang_raw))
-            except ValueError:
-                skipped += 1
-                continue
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        # Index zip members by both full path and basename fallback
+        zip_names = set(zf.namelist())
+        by_suffix: dict[str, str] = {}
+        for name in zip_names:
+            by_suffix[Path(name).name] = name
 
-            raw_text = str(_pick_first_present(row, ("transcription", "text", "sentence", "transcript"), ""))
-            norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
-            if not norm_text:
-                skipped += 1
-                continue
+        with open(csv_path, encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            for idx, row in enumerate(tqdm(reader, desc="Lwazi-8k")):
+                if limit is not None and len(records) >= limit:
+                    break
+                lang_raw = row.get("Language", "")
+                try:
+                    iso = canonicalize_lang(lang_raw)
+                except ValueError:
+                    skipped += 1
+                    continue
 
-            raw_spk = str(_pick_first_present(row, ("speaker_id", "speaker", "client_id"), f"{iso}_{split_name}_{idx}"))
-            spk = canonicalize_speaker_id("lwazi", raw_spk, lang=iso)
-            rec_id = f"lwazi_{iso}_{split_name}_{idx}"
-            wav_path = audio_dir / iso / f"{rec_id}.wav"
-            dur = _save_wav_16k(row["audio"], wav_path)
+                raw_text = str(row.get("transcription", ""))
+                norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
+                if not norm_text:
+                    skipped += 1
+                    continue
 
-            ok, _ = is_valid_utterance(dur, norm_text)
-            if not ok:
-                skipped += 1
-                continue
+                audio_rel = str(row.get("Audio", "")).strip()
+                member_name = audio_rel if audio_rel in zip_names else by_suffix.get(Path(audio_rel).name)
+                if not member_name:
+                    skipped += 1
+                    continue
 
-            records.append(
-                ManifestRecord(
-                    id=rec_id,
-                    audio_path=str(wav_path),
-                    text=norm_text,
-                    raw_text=raw_text,
-                    lang=iso,
-                    speaker_id=spk,
-                    dataset="lwazi",
-                    split="unassigned",
-                    duration_sec=round(dur, 4),
-                    sample_rate=TARGET_SR,
-                    is_telephony=True,
-                    sub_split=split_name,
+                spk = parse_lwazi_speaker_id(audio_rel, iso)
+                rec_id = f"lwazi_{iso}_{row.get('file_name', idx)}"
+                wav_path = audio_dir / iso / f"{rec_id}.wav"
+                dur = _save_wav_bytes_16k(zf.read(member_name), wav_path)
+
+                ok, _ = is_valid_utterance(dur, norm_text)
+                if not ok:
+                    skipped += 1
+                    continue
+
+                records.append(
+                    ManifestRecord(
+                        id=rec_id,
+                        audio_path=str(wav_path),
+                        text=norm_text,
+                        raw_text=raw_text,
+                        lang=iso,
+                        speaker_id=spk,
+                        dataset="lwazi",
+                        split="unassigned",
+                        duration_sec=round(dur, 4),
+                        sample_rate=TARGET_SR,
+                        is_telephony=True,
+                        sub_split=str(row.get("line", "telephony")),
+                    )
                 )
-            )
 
     records = deduplicate_records(records)
     train_r, dev_r, test_r = assign_speaker_disjoint_splits(
@@ -274,6 +373,7 @@ def prepare_nchlt(
     audio_dir: Path,
     out_dir: Path,
     *,
+    langs: list[str] | None = None,
     max_hours_per_lang: float = 30.0,
     train_ratio: float = 0.85,
     dev_ratio: float = 0.05,
@@ -282,62 +382,67 @@ def prepare_nchlt(
     limit: int | None = None,
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
-    """Build speaker-disjoint NCHLT splits fixing Aux1/Aux2 speaker overlap."""
+    """Build speaker-disjoint NCHLT splits across all 10 per-language configs."""
     from datasets import load_dataset
 
-    logger.info("Loading dsfsi-anv/multilingual-nchlt-dataset (streaming=True)...")
-    ds_dict = load_dataset("dsfsi-anv/multilingual-nchlt-dataset", streaming=True)
+    selected = (
+        [c for c in NCHLT_LANG_CONFIGS if c in {canonicalize_lang(x) for x in langs}]
+        if langs
+        else list(NCHLT_LANG_CONFIGS)
+    )
+
     records: list[ManifestRecord] = []
     skipped = 0
 
-    for split_name, ds in ds_dict.items():
-        for idx, row in enumerate(tqdm(ds, desc=f"NCHLT ({split_name})")):
-            if limit is not None and len(records) >= limit:
-                break
-            lang_raw = _pick_first_present(row, ("language", "lang", "language_code"))
-            if not lang_raw:
-                skipped += 1
-                continue
+    for iso in selected:
+        for split_name in ("train", "validation", "test"):
+            logger.info("Streaming dsfsi-anv/multilingual-nchlt-dataset (%s / %s)...", iso, split_name)
             try:
-                iso = canonicalize_lang(str(lang_raw))
-            except ValueError:
-                skipped += 1
-                continue
-
-            raw_text = str(_pick_first_present(row, ("text", "transcription", "sentence"), ""))
-            norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
-            if not norm_text:
-                skipped += 1
-                continue
-
-            raw_spk = str(_pick_first_present(row, ("speaker", "speaker_id", "client_id"), f"unk_{idx}"))
-            # CRITICAL: Collapse NCHLT + Aux1/Aux2 speaker namespaces into one canonical key
-            spk = canonicalize_speaker_id("nchlt", raw_spk, lang=iso, strip_nchlt_aux_prefix=True)
-            rec_id = f"nchlt_{iso}_{split_name}_{idx}"
-            wav_path = audio_dir / iso / f"{rec_id}.wav"
-            dur = _save_wav_16k(row["audio"], wav_path)
-
-            ok, _ = is_valid_utterance(dur, norm_text)
-            if not ok:
-                skipped += 1
-                continue
-
-            records.append(
-                ManifestRecord(
-                    id=rec_id,
-                    audio_path=str(wav_path),
-                    text=norm_text,
-                    raw_text=raw_text,
-                    lang=iso,
-                    speaker_id=spk,
-                    dataset="nchlt",
-                    split="unassigned",
-                    duration_sec=round(dur, 4),
-                    sample_rate=TARGET_SR,
-                    is_telephony=False,
-                    sub_split=split_name,
+                ds = load_dataset(
+                    "dsfsi-anv/multilingual-nchlt-dataset", iso, split=split_name, streaming=True
                 )
-            )
+            except Exception as exc:
+                logger.warning("Skipping NCHLT %s/%s: %s", iso, split_name, exc)
+                continue
+
+            for idx, row in enumerate(tqdm(ds, desc=f"NCHLT {iso}/{split_name}")):
+                if limit is not None and len(records) >= limit:
+                    break
+                raw_text = str(row.get("text", ""))
+                norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
+                if not norm_text:
+                    skipped += 1
+                    continue
+
+                raw_spk = str(row.get("speaker") or f"{iso}_unk_{idx}")
+                # CRITICAL: Collapse NCHLT + Aux1/Aux2 speaker namespaces into one canonical key
+                spk = canonicalize_speaker_id("nchlt", raw_spk, lang=iso, strip_nchlt_aux_prefix=True)
+                fname = Path(str(row.get("filename", f"{idx}"))).stem
+                rec_id = f"nchlt_{iso}_{split_name}_{fname}_{idx}"
+                wav_path = audio_dir / iso / f"{rec_id}.wav"
+                dur = _save_wav_16k(row["audio"], wav_path)
+
+                ok, _ = is_valid_utterance(dur, norm_text)
+                if not ok:
+                    skipped += 1
+                    continue
+
+                records.append(
+                    ManifestRecord(
+                        id=rec_id,
+                        audio_path=str(wav_path),
+                        text=norm_text,
+                        raw_text=raw_text,
+                        lang=iso,
+                        speaker_id=spk,
+                        dataset="nchlt",
+                        split="unassigned",
+                        duration_sec=round(dur, 4),
+                        sample_rate=TARGET_SR,
+                        is_telephony=False,
+                        sub_split=split_name,
+                    )
+                )
 
     records = deduplicate_records(records)
     train_r, dev_r, test_r = assign_speaker_disjoint_splits(
@@ -375,35 +480,20 @@ def prepare_basis_click_speech(
     limit: int | None = None,
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
-    """Build speaker-disjoint splits from gated `basis-ai/basis-click-speech` (scripted only)."""
+    """Build speaker-disjoint splits from all 13 scripted `basis-ai/basis-click-speech` configs."""
     from datasets import load_dataset
 
-    logger.info("Loading basis-ai/basis-click-speech (scripted splits only)...")
-    ds_dict = load_dataset("basis-ai/basis-click-speech")
     records: list[ManifestRecord] = []
     skipped = 0
 
-    for split_name, ds in ds_dict.items():
-        if split_name.lower() == "conversation":
-            logger.info("Skipping unscripted `conversation` split.")
-            continue
-        for idx, row in enumerate(tqdm(ds, desc=f"Basis ({split_name})")):
+    for cfg_name, part, iso in BASIS_SCRIPTED_CONFIGS:
+        if limit is not None and len(records) >= limit:
+            break
+        logger.info("Loading basis-ai/basis-click-speech config=%s (lang=%s)...", cfg_name, iso)
+        ds = load_dataset("basis-ai/basis-click-speech", cfg_name, split="train", streaming=True)
+        for idx, row in enumerate(tqdm(ds, desc=f"Basis {cfg_name}")):
             if limit is not None and len(records) >= limit:
                 break
-            sub_split = str(_pick_first_present(row, ("split", "task", "recording_type"), split_name)).lower()
-            if "conversation" in sub_split:
-                skipped += 1
-                continue
-
-            lang_raw = _pick_first_present(row, ("language", "lang", "iso_code"))
-            if not lang_raw:
-                skipped += 1
-                continue
-            try:
-                iso = canonicalize_lang(str(lang_raw))
-            except ValueError:
-                skipped += 1
-                continue
 
             raw_text = str(_pick_first_present(row, ("given_line", "text", "transcription"), ""))
             norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
@@ -411,12 +501,13 @@ def prepare_basis_click_speech(
                 skipped += 1
                 continue
 
-            raw_spk = str(_pick_first_present(row, ("speaker_id", "speaker", "participant_id"), ""))
+            raw_spk = str(_pick_first_present(row, ("speaker_id", "speaker"), ""))
             if not raw_spk:
                 skipped += 1
                 continue
-            spk = canonicalize_speaker_id("basis_click_speech", raw_spk, lang=iso)
-            rec_id = f"basis_{iso}_{sub_split}_{row.get('id', idx)}"
+            # Keep speaker_id stable across all scripted parts (`read`, `emotion-series`, `emotion-single`)
+            spk = canonicalize_speaker_id("basis_click_speech", raw_spk)
+            rec_id = f"basis_{cfg_name}_{row.get('recording_id', row.get('id', idx))}"
             wav_path = audio_dir / iso / f"{rec_id}.wav"
             dur = _save_wav_16k(row["audio"], wav_path)
 
@@ -438,7 +529,7 @@ def prepare_basis_click_speech(
                     duration_sec=round(dur, 4),
                     sample_rate=TARGET_SR,
                     is_telephony=False,
-                    sub_split=sub_split,
+                    sub_split=part,
                 )
             )
 
@@ -466,12 +557,12 @@ def prepare_swivuriso(
     audio_dir: Path,
     out_dir: Path,
     *,
-    dataset_id: str = "dsfsi-anv/za-african-next-voices",
+    dataset_id: str = "dsfsi-anv/za-african-next-voices-compressed",
     max_hours_per_lang: float = 12.0,
     seed: int = 42,
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
-    """Stream a capped balanced slice from Swivuriso (never downloads full 831 GB)."""
+    """Stream a capped balanced slice from Swivuriso (`train`, `dev`, `dev_test`)."""
     from datasets import load_dataset
 
     max_sec = max_hours_per_lang * 3600.0
@@ -480,12 +571,15 @@ def prepare_swivuriso(
     test_records: list[ManifestRecord] = []
 
     for iso in SWIVURISO_LANGS:
+        # Verified splits in `za-african-next-voices-compressed`: `train`, `dev`, `dev_test`
         for split_target, hf_split, cap_sec in (
             ("train", "train", max_sec),
-            ("dev", "validation", 1.0 * 3600.0),
-            ("test", "test", 2.0 * 3600.0),
+            ("dev", "dev", 1.0 * 3600.0),
+            ("test", "dev_test", 2.0 * 3600.0),
         ):
-            logger.info("Streaming %s (%s / %s, cap=%.1fh)...", dataset_id, iso, hf_split, cap_sec / 3600.0)
+            logger.info(
+                "Streaming %s (%s / %s, cap=%.1fh)...", dataset_id, iso, hf_split, cap_sec / 3600.0
+            )
             try:
                 ds = load_dataset(dataset_id, iso, split=hf_split, streaming=True)
             except Exception as exc:
@@ -496,13 +590,22 @@ def prepare_swivuriso(
             for idx, row in enumerate(ds):
                 if acc_sec >= cap_sec:
                     break
-                raw_text = str(_pick_first_present(row, ("text", "transcription", "sentence"), ""))
+                raw_text = str(
+                    _pick_first_present(row, ("transcript", "text", "transcription"), "")
+                )
                 norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
                 if not norm_text:
                     continue
-                raw_spk = str(_pick_first_present(row, ("speaker_id", "speaker", "client_id"), f"{iso}_{hf_split}_{idx}"))
+                raw_spk = str(
+                    _pick_first_present(
+                        row,
+                        ("recorder_uuid", "speaker_id", "speaker"),
+                        f"{iso}_{hf_split}_{idx}",
+                    )
+                )
                 spk = canonicalize_speaker_id("swivuriso", raw_spk, lang=iso)
-                rec_id = f"swivuriso_{iso}_{hf_split}_{idx}"
+                audio_id = str(row.get("audio_id", idx))
+                rec_id = f"swivuriso_{iso}_{hf_split}_{audio_id}"
                 wav_path = audio_dir / iso / f"{rec_id}.wav"
                 dur = _save_wav_16k(row["audio"], wav_path)
                 ok, _ = is_valid_utterance(dur, norm_text)
@@ -610,11 +713,15 @@ def parse_args() -> argparse.Namespace:
         p.add_argument("--limit", type=int, default=None)
         p.add_argument("--normalize-naq-ascii-clicks", action="store_true")
         if name in ("nchlt", "swivuriso"):
-            p.add_argument("--max-hours-per-lang", type=float, default=30.0 if name == "nchlt" else 12.0)
-        if name == "fleurs":
+            p.add_argument(
+                "--max-hours-per-lang", type=float, default=30.0 if name == "nchlt" else 12.0
+            )
+        if name in ("fleurs", "nchlt"):
             p.add_argument("--langs", nargs="*", default=None)
         if name == "swivuriso":
-            p.add_argument("--dataset-id", default="dsfsi-anv/za-african-next-voices")
+            p.add_argument(
+                "--dataset-id", default="dsfsi-anv/za-african-next-voices-compressed"
+            )
 
     p_comb = sub.add_parser("combine")
     p_comb.add_argument("--stage", choices=["stage1", "stage2"], required=True)
@@ -653,6 +760,7 @@ def main() -> None:
         prepare_nchlt(
             args.audio_dir,
             args.out_dir,
+            langs=args.langs,
             max_hours_per_lang=args.max_hours_per_lang,
             seed=args.seed,
             limit=args.limit,
