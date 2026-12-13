@@ -55,7 +55,6 @@ training:
   metric_for_best_model: "macro_cer"
   dataloader_num_workers: 4
   report_to: ["none"]
-  # Set to your private staging repo on Hugging Face before launching Lium pod, e.g.:
-  # hub_model_id: "<your-hf-username>/click-asr-omni-300m-stage2-staging"
-  hub_model_id: null
+  # Private staging repo on Hugging Face (auto-pushes best dev checkpoints off ephemeral Lium pods)
+  hub_model_id: "Olaotse07/click-asr-omni-300m-stage2-staging"
   hub_private_repo: true
