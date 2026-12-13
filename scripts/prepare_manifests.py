@@ -469,6 +469,94 @@ def prepare_nchlt(
     return paths
 
 
+def prepare_nchlt_eng(
+    audio_dir: Path,
+    out_dir: Path,
+    *,
+    max_hours: float = 30.0,
+    train_ratio: float = 0.85,
+    dev_ratio: float = 0.05,
+    test_ratio: float = 0.10,
+    seed: int = 42,
+    limit: int | None = None,
+    norm_cfg: NormalizationConfig,
+) -> dict[str, Path]:
+    """Build speaker-disjoint South African English splits from `danielshaps/nchlt_speech_eng` (CC-BY-3.0)."""
+    from datasets import load_dataset
+
+    repo_id = "danielshaps/nchlt_speech_eng"
+    records: list[ManifestRecord] = []
+    skipped = 0
+
+    for split_name in ("train", "test"):
+        logger.info("Streaming %s (%s)...", repo_id, split_name)
+        ds = load_dataset(repo_id, split=split_name, streaming=True)
+        for idx, row in enumerate(tqdm(ds, desc=f"NCHLT-eng/{split_name}")):
+            if limit is not None and len(records) >= limit:
+                break
+            if row.get("typos") is True or row.get("disfluency") is True:
+                skipped += 1
+                continue
+            raw_text = str(row.get("text", ""))
+            norm_text = normalize_text(raw_text, lang="eng", config=norm_cfg)
+            if not norm_text:
+                skipped += 1
+                continue
+
+            raw_spk = str(row.get("speaker_id") or f"eng_unk_{idx}")
+            spk = canonicalize_speaker_id("nchlt", raw_spk, lang="eng", strip_nchlt_aux_prefix=True)
+            utt_id = str(row.get("utterance_id", idx))
+            rec_id = f"nchlt_eng_{split_name}_{raw_spk}_{utt_id}"
+            wav_path = audio_dir / "eng" / f"{rec_id}.wav"
+            dur = _save_wav_16k(row["audio"], wav_path)
+
+            ok, _ = is_valid_utterance(dur, norm_text)
+            if not ok:
+                skipped += 1
+                continue
+
+            records.append(
+                ManifestRecord(
+                    id=rec_id,
+                    audio_path=str(wav_path),
+                    text=norm_text,
+                    raw_text=raw_text,
+                    lang="eng",
+                    speaker_id=spk,
+                    dataset="nchlt_eng",
+                    split="unassigned",
+                    duration_sec=round(dur, 4),
+                    sample_rate=TARGET_SR,
+                    is_telephony=False,
+                    sub_split=split_name,
+                )
+            )
+
+    records = deduplicate_records(records)
+    train_r, dev_r, test_r = assign_speaker_disjoint_splits(
+        records,
+        train_ratio=train_ratio,
+        dev_ratio=dev_ratio,
+        test_ratio=test_ratio,
+        seed=seed,
+        stratify_by_lang=True,
+    )
+    if max_hours > 0:
+        train_r = cap_hours_per_language(train_r, max_hours_per_lang=max_hours, seed=seed)
+        verify_zero_speaker_leakage(train_r, dev_r, test_r)
+
+    paths = _write_split_triplet(out_dir, "nchlt_eng", train_r, dev_r, test_r)
+    logger.info(
+        "NCHLT-eng done (skipped=%d, cap=%.1fh): train=%d, dev=%d, test=%d",
+        skipped,
+        max_hours,
+        len(train_r),
+        len(dev_r),
+        len(test_r),
+    )
+    return paths
+
+
 def prepare_basis_click_speech(
     audio_dir: Path,
     out_dir: Path,
@@ -719,7 +807,7 @@ def combine_stage_manifests(
         prefixes = ["basis"]
         out_prefix = "stage1_click"
     elif stage == "stage2":
-        prefixes = ["basis", "nchlt", "swivuriso", "lwazi"]
+        prefixes = ["basis", "nchlt", "nchlt_eng", "swivuriso", "lwazi"]
         out_prefix = "stage2_sa13"
     else:
         raise ValueError(f"Unknown stage: {stage}")
@@ -774,16 +862,16 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build deterministic speaker-disjoint ASR manifests.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    for name in ("fleurs", "lwazi", "nchlt", "basis", "swivuriso", "odyssey"):
+    for name in ("fleurs", "lwazi", "nchlt", "nchlt-eng", "basis", "swivuriso", "odyssey"):
         p = sub.add_parser(name)
         p.add_argument("--audio-dir", type=Path, required=True)
         p.add_argument("--out-dir", type=Path, default=Path("manifests"))
         p.add_argument("--seed", type=int, default=42)
         p.add_argument("--limit", type=int, default=None)
         p.add_argument("--normalize-naq-ascii-clicks", action="store_true")
-        if name in ("nchlt", "swivuriso"):
+        if name in ("nchlt", "nchlt-eng", "swivuriso"):
             p.add_argument(
-                "--max-hours-per-lang", type=float, default=30.0 if name == "nchlt" else 12.0
+                "--max-hours-per-lang", type=float, default=12.0 if name == "swivuriso" else 30.0
             )
         if name in ("fleurs", "nchlt"):
             p.add_argument("--langs", nargs="*", default=None)
@@ -831,6 +919,15 @@ def main() -> None:
             args.out_dir,
             langs=args.langs,
             max_hours_per_lang=args.max_hours_per_lang,
+            seed=args.seed,
+            limit=args.limit,
+            norm_cfg=norm_cfg,
+        )
+    elif args.command == "nchlt-eng":
+        prepare_nchlt_eng(
+            args.audio_dir,
+            args.out_dir,
+            max_hours=args.max_hours_per_lang,
             seed=args.seed,
             limit=args.limit,
             norm_cfg=norm_cfg,
