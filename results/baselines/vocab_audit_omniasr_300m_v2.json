@@ -1,0 +1,645 @@
+{
+  "model_id": "hf-audio/omniasr-ctc-300m-v2",
+  "model_type": "omniasr_ctc",
+  "architectures": [
+    "OmniASRForCTC"
+  ],
+  "tokenizer_class": "ParakeetTokenizer",
+  "vocab_size": 10288,
+  "config_vocab_size": 10288,
+  "special_tokens": {
+    "blank_token_id": 0,
+    "pad_token": "<pad>",
+    "pad_token_id": 1,
+    "unk_token": "<unk>",
+    "unk_token_id": 3,
+    "word_delimiter_token": null,
+    "bos_token": "<s>",
+    "eos_token": "</s>"
+  },
+  "all_13_langs_zero_unk": true,
+  "special_char_support": {
+    "unicode_clicks": {
+      "ǀ": {
+        "codepoint": "U+01C0",
+        "in_vocab": true,
+        "token_ids": [
+          5709
+        ],
+        "tokens": [
+          "ǀ"
+        ],
+        "maps_to_unk": false
+      },
+      "ǁ": {
+        "codepoint": "U+01C1",
+        "in_vocab": true,
+        "token_ids": [
+          6855
+        ],
+        "tokens": [
+          "ǁ"
+        ],
+        "maps_to_unk": false
+      },
+      "ǂ": {
+        "codepoint": "U+01C2",
+        "in_vocab": true,
+        "token_ids": [
+          4551
+        ],
+        "tokens": [
+          "ǂ"
+        ],
+        "maps_to_unk": false
+      },
+      "ǃ": {
+        "codepoint": "U+01C3",
+        "in_vocab": true,
+        "token_ids": [
+          9835
+        ],
+        "tokens": [
+          "ǃ"
+        ],
+        "maps_to_unk": false
+      }
+    },
+    "ascii_clicks": {
+      "|": {
+        "codepoint": "U+007C",
+        "in_vocab": true,
+        "token_ids": [
+          3964
+        ],
+        "tokens": [
+          "|"
+        ],
+        "maps_to_unk": false
+      },
+      "||": {
+        "codepoint": "multi",
+        "in_vocab": false,
+        "token_ids": [
+          3964,
+          3964
+        ],
+        "tokens": [
+          "|",
+          "|"
+        ],
+        "maps_to_unk": false
+      },
+      "/": {
+        "codepoint": "U+002F",
+        "in_vocab": true,
+        "token_ids": [
+          158
+        ],
+        "tokens": [
+          "/"
+        ],
+        "maps_to_unk": false
+      },
+      "//": {
+        "codepoint": "multi",
+        "in_vocab": false,
+        "token_ids": [
+          158,
+          158
+        ],
+        "tokens": [
+          "/",
+          "/"
+        ],
+        "maps_to_unk": false
+      },
+      "!": {
+        "codepoint": "U+0021",
+        "in_vocab": true,
+        "token_ids": [
+          330
+        ],
+        "tokens": [
+          "!"
+        ],
+        "maps_to_unk": false
+      },
+      "#": {
+        "codepoint": "U+0023",
+        "in_vocab": true,
+        "token_ids": [
+          119
+        ],
+        "tokens": [
+          "#"
+        ],
+        "maps_to_unk": false
+      },
+      "≠": {
+        "codepoint": "U+2260",
+        "in_vocab": false,
+        "token_ids": [
+          3
+        ],
+        "tokens": [
+          "<unk>"
+        ],
+        "maps_to_unk": true
+      }
+    },
+    "venda_diacritics": {
+      "ḓ": {
+        "codepoint": "U+1E13",
+        "in_vocab": true,
+        "token_ids": [
+          3877
+        ],
+        "tokens": [
+          "ḓ"
+        ],
+        "maps_to_unk": false
+      },
+      "ḽ": {
+        "codepoint": "U+1E3D",
+        "in_vocab": true,
+        "token_ids": [
+          509
+        ],
+        "tokens": [
+          "ḽ"
+        ],
+        "maps_to_unk": false
+      },
+      "ṋ": {
+        "codepoint": "U+1E4B",
+        "in_vocab": true,
+        "token_ids": [
+          1591
+        ],
+        "tokens": [
+          "ṋ"
+        ],
+        "maps_to_unk": false
+      },
+      "ṱ": {
+        "codepoint": "U+1E71",
+        "in_vocab": true,
+        "token_ids": [
+          1171
+        ],
+        "tokens": [
+          "ṱ"
+        ],
+        "maps_to_unk": false
+      },
+      "ṅ": {
+        "codepoint": "U+1E45",
+        "in_vocab": true,
+        "token_ids": [
+          7140
+        ],
+        "tokens": [
+          "ṅ"
+        ],
+        "maps_to_unk": false
+      }
+    },
+    "sepedi_sotho_afr": {
+      "š": {
+        "codepoint": "U+0161",
+        "in_vocab": true,
+        "token_ids": [
+          10034
+        ],
+        "tokens": [
+          "š"
+        ],
+        "maps_to_unk": false
+      },
+      "ê": {
+        "codepoint": "U+00EA",
+        "in_vocab": true,
+        "token_ids": [
+          3188
+        ],
+        "tokens": [
+          "ê"
+        ],
+        "maps_to_unk": false
+      },
+      "ë": {
+        "codepoint": "U+00EB",
+        "in_vocab": true,
+        "token_ids": [
+          7290
+        ],
+        "tokens": [
+          "ë"
+        ],
+        "maps_to_unk": false
+      },
+      "ï": {
+        "codepoint": "U+00EF",
+        "in_vocab": true,
+        "token_ids": [
+          4070
+        ],
+        "tokens": [
+          "ï"
+        ],
+        "maps_to_unk": false
+      },
+      "ô": {
+        "codepoint": "U+00F4",
+        "in_vocab": true,
+        "token_ids": [
+          6122
+        ],
+        "tokens": [
+          "ô"
+        ],
+        "maps_to_unk": false
+      },
+      "ö": {
+        "codepoint": "U+00F6",
+        "in_vocab": true,
+        "token_ids": [
+          4939
+        ],
+        "tokens": [
+          "ö"
+        ],
+        "maps_to_unk": false
+      },
+      "ü": {
+        "codepoint": "U+00FC",
+        "in_vocab": true,
+        "token_ids": [
+          6927
+        ],
+        "tokens": [
+          "ü"
+        ],
+        "maps_to_unk": false
+      },
+      "á": {
+        "codepoint": "U+00E1",
+        "in_vocab": true,
+        "token_ids": [
+          1851
+        ],
+        "tokens": [
+          "á"
+        ],
+        "maps_to_unk": false
+      },
+      "é": {
+        "codepoint": "U+00E9",
+        "in_vocab": true,
+        "token_ids": [
+          5369
+        ],
+        "tokens": [
+          "é"
+        ],
+        "maps_to_unk": false
+      },
+      "â": {
+        "codepoint": "U+00E2",
+        "in_vocab": true,
+        "token_ids": [
+          4621
+        ],
+        "tokens": [
+          "â"
+        ],
+        "maps_to_unk": false
+      },
+      "î": {
+        "codepoint": "U+00EE",
+        "in_vocab": true,
+        "token_ids": [
+          8706
+        ],
+        "tokens": [
+          "î"
+        ],
+        "maps_to_unk": false
+      },
+      "û": {
+        "codepoint": "U+00FB",
+        "in_vocab": true,
+        "token_ids": [
+          1913
+        ],
+        "tokens": [
+          "û"
+        ],
+        "maps_to_unk": false
+      },
+      "ā": {
+        "codepoint": "U+0101",
+        "in_vocab": true,
+        "token_ids": [
+          6807
+        ],
+        "tokens": [
+          "ā"
+        ],
+        "maps_to_unk": false
+      },
+      "ē": {
+        "codepoint": "U+0113",
+        "in_vocab": true,
+        "token_ids": [
+          5735
+        ],
+        "tokens": [
+          "ē"
+        ],
+        "maps_to_unk": false
+      },
+      "ī": {
+        "codepoint": "U+012B",
+        "in_vocab": true,
+        "token_ids": [
+          2552
+        ],
+        "tokens": [
+          "ī"
+        ],
+        "maps_to_unk": false
+      },
+      "ō": {
+        "codepoint": "U+014D",
+        "in_vocab": true,
+        "token_ids": [
+          2116
+        ],
+        "tokens": [
+          "ō"
+        ],
+        "maps_to_unk": false
+      },
+      "ū": {
+        "codepoint": "U+016B",
+        "in_vocab": true,
+        "token_ids": [
+          3919
+        ],
+        "tokens": [
+          "ū"
+        ],
+        "maps_to_unk": false
+      },
+      "'": {
+        "codepoint": "U+0027",
+        "in_vocab": true,
+        "token_ids": [
+          7668
+        ],
+        "tokens": [
+          "'"
+        ],
+        "maps_to_unk": false
+      }
+    }
+  },
+  "per_language_probes": {
+    "zul": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "sawubona unjani ngicela amanzi",
+          "decoded": "sawubona unjani ngicela amanzi",
+          "num_tokens": 30,
+          "num_unk": 0
+        },
+        {
+          "normalized": "iqanda ixoxo ukuchaza ingcwele ngqondo ngxoxo",
+          "decoded": "iqanda ixoxo ukuchaza ingcwele ngqondo ngxoxo",
+          "num_tokens": 45,
+          "num_unk": 0
+        }
+      ]
+    },
+    "xho": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "molo unjani ndiyakuthanda ukuxoxa",
+          "decoded": "molo unjani ndiyakuthanda ukuxoxa",
+          "num_tokens": 33,
+          "num_unk": 0
+        },
+        {
+          "normalized": "iqhude igqirha ingxaki inkcazelo ukucela ukugxotha",
+          "decoded": "iqhude igqirha ingxaki inkcazelo ukucela ukugxotha",
+          "num_tokens": 50,
+          "num_unk": 0
+        }
+      ]
+    },
+    "ssw": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "sawubona unjani ngiyabonga kakhulu",
+          "decoded": "sawubona unjani ngiyabonga kakhulu",
+          "num_tokens": 34,
+          "num_unk": 0
+        },
+        {
+          "normalized": "licembu kucela kucoca kuchaza",
+          "decoded": "licembu kucela kucoca kuchaza",
+          "num_tokens": 29,
+          "num_unk": 0
+        }
+      ]
+    },
+    "nde": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "salibonani linjani ngiyabonga kakhulu",
+          "decoded": "salibonani linjani ngiyabonga kakhulu",
+          "num_tokens": 37,
+          "num_unk": 0
+        },
+        {
+          "normalized": "iqiniso ixoxo ukucela ingqondo ukuxoxa",
+          "decoded": "iqiniso ixoxo ukucela ingqondo ukuxoxa",
+          "num_tokens": 38,
+          "num_unk": 0
+        }
+      ]
+    },
+    "naq": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "ǃgâi tsēs ǀkhom ǁnā ǂkhî ǃnâs ǀgôas ǁkhab ǂûb",
+          "decoded": "ǃgâi tsēs ǀkhom ǁnā ǂkhî ǃnâs ǀgôas ǁkhab ǂûb",
+          "num_tokens": 45,
+          "num_unk": 0
+        },
+        {
+          "normalized": "ǃgâise ǁgoa ǀnam ǂhanub ǃhūb",
+          "decoded": "ǃgâise ǁgoa ǀnam ǂhanub ǃhūb",
+          "num_tokens": 28,
+          "num_unk": 0
+        }
+      ]
+    },
+    "nbl": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "lotjhani ninjani ngiyathokoza khulu",
+          "decoded": "lotjhani ninjani ngiyathokoza khulu",
+          "num_tokens": 35,
+          "num_unk": 0
+        },
+        {
+          "normalized": "iqiniso ukucabanga ukuxoxa ingqondo",
+          "decoded": "iqiniso ukucabanga ukuxoxa ingqondo",
+          "num_tokens": 35,
+          "num_unk": 0
+        }
+      ]
+    },
+    "afr": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "goeiemôre dit is 'n baie mooi dag in suid afrika",
+          "decoded": "goeiemôre dit is 'n baie mooi dag in suid afrika",
+          "num_tokens": 48,
+          "num_unk": 0
+        },
+        {
+          "normalized": "geëet reën geïnteresseerd môre wêreld s'n",
+          "decoded": "geëet reën geïnteresseerd môre wêreld s'n",
+          "num_tokens": 41,
+          "num_unk": 0
+        }
+      ]
+    },
+    "eng": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "good morning howzit from johannesburg and cape town",
+          "decoded": "good morning howzit from johannesburg and cape town",
+          "num_tokens": 51,
+          "num_unk": 0
+        },
+        {
+          "normalized": "we're testing south african english telephony audio",
+          "decoded": "we're testing south african english telephony audio",
+          "num_tokens": 51,
+          "num_unk": 0
+        }
+      ]
+    },
+    "nso": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "thobela le kae ke a leboga kudu",
+          "decoded": "thobela le kae ke a leboga kudu",
+          "num_tokens": 31,
+          "num_unk": 0
+        },
+        {
+          "normalized": "šoma tšhelete bošego go fšega",
+          "decoded": "šoma tšhelete bošego go fšega",
+          "num_tokens": 29,
+          "num_unk": 0
+        }
+      ]
+    },
+    "sot": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "dumela o phela jwang ke a leboha",
+          "decoded": "dumela o phela jwang ke a leboha",
+          "num_tokens": 32,
+          "num_unk": 0
+        },
+        {
+          "normalized": "qala qetella nqoba qhanolla ngqola",
+          "decoded": "qala qetella nqoba qhanolla ngqola",
+          "num_tokens": 34,
+          "num_unk": 0
+        }
+      ]
+    },
+    "tsn": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "dumela o tsogile jang ke a leboga",
+          "decoded": "dumela o tsogile jang ke a leboga",
+          "num_tokens": 33,
+          "num_unk": 0
+        },
+        {
+          "normalized": "tšhelete šoma go bua setswana",
+          "decoded": "tšhelete šoma go bua setswana",
+          "num_tokens": 29,
+          "num_unk": 0
+        }
+      ]
+    },
+    "tso": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "avuxeni mi pfukile njhani ndza khensa swinene",
+          "decoded": "avuxeni mi pfukile njhani ndza khensa swinene",
+          "num_tokens": 45,
+          "num_unk": 0
+        },
+        {
+          "normalized": "xitsonga ku vulavula swa kahle",
+          "decoded": "xitsonga ku vulavula swa kahle",
+          "num_tokens": 30,
+          "num_unk": 0
+        }
+      ]
+    },
+    "ven": {
+      "missing_chars": [],
+      "zero_unk": true,
+      "samples": [
+        {
+          "normalized": "ndaa ndi matsheloni ri khou livhuwa nga maanda",
+          "decoded": "ndaa ndi matsheloni ri khou livhuwa nga maanda",
+          "num_tokens": 46,
+          "num_unk": 0
+        },
+        {
+          "normalized": "ḓuvha ḽi khou fhisa ṋama ṱhoho ṅwana",
+          "decoded": "ḓuvha ḽi khou fhisa ṋama ṱhoho ṅwana",
+          "num_tokens": 36,
+          "num_unk": 0
+        }
+      ]
+    }
+  }
+}

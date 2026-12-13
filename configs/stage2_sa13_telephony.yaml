@@ -1,0 +1,61 @@
+# Stage 2: Full 13-Language Southern African + 8 kHz Telephony Fine-Tuning (v1.0)
+# Covers all 11 official SA languages + Khoekhoegowab (naq) + Zimbabwean Ndebele (nde).
+# Starts from Stage 1 Click-Anchor best checkpoint (or base model if training single-stage).
+
+seed: 42
+
+model:
+  # Update to Stage 1 HF Hub checkpoint or local path after Phase 2 completes:
+  model_id: "checkpoints/stage1_click_anchor_v0.1/best_model"
+  freeze_feature_encoder: true
+  mask_time_prob: 0.05
+  mask_feature_prob: 0.006
+  layerdrop: 0.05
+  ctc_loss_reduction: "mean"
+  ctc_zero_infinity: true
+
+data:
+  train_manifest: "manifests/stage2_sa13_train.jsonl"
+  dev_manifest: "manifests/stage2_sa13_dev.jsonl"
+  min_duration_sec: 0.5
+  max_duration_sec: 20.0
+  normalize_naq_ascii_clicks: true
+  # Temperature balancing (p_i proportional to h_i^0.5) prevents 13h langs
+  # (nde, ssw, naq) from being drowned out by 40h+ langs (zul, xho, afr, eng).
+  temperature_alpha: 0.5
+
+augmentation:
+  # 20% on-the-fly 8 kHz PSTN narrowband + G.711 mu-law + additive noise (10-25 dB SNR)
+  # Automatically skipped for utterances already marked `is_telephony: true` (Lwazi).
+  telephony_prob: 0.20
+  snr_db_min: 10.0
+  snr_db_max: 25.0
+  apply_mulaw: true
+  apply_bandpass: true
+
+training:
+  output_dir: "checkpoints/stage2_sa13_telephony_v1.0"
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 4
+  learning_rate: 3.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.10
+  lr_scheduler_type: "cosine"
+  num_train_epochs: 4.0
+  bf16: true
+  fp16: false
+  gradient_checkpointing: true
+  logging_steps: 50
+  eval_strategy: "steps"
+  eval_steps: 600
+  save_strategy: "steps"
+  save_steps: 600
+  save_total_limit: 2
+  metric_for_best_model: "macro_cer"
+  dataloader_num_workers: 4
+  report_to: ["none"]
+  # Set to your private staging repo on Hugging Face before launching Lium pod, e.g.:
+  # hub_model_id: "<your-hf-username>/click-asr-omni-300m-stage2-staging"
+  hub_model_id: null
+  hub_private_repo: true

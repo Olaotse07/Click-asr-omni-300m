@@ -1,0 +1,59 @@
+# Stage 1: Click-Anchor Fine-Tuning (v0.1)
+# Reproduces Basis AI's unpublished click-speech breakthrough across 5 click languages:
+# isiZulu (zul), isiXhosa (xho), siSwati (ssw), Zimbabwean Ndebele (nde), Khoekhoegowab (naq)
+#
+# Swap `model_id` to `hf-audio/omniasr-ctc-1b-v2` if training a 1B companion later.
+
+seed: 42
+
+model:
+  model_id: "hf-audio/omniasr-ctc-300m-v2"
+  freeze_feature_encoder: true
+  mask_time_prob: 0.05
+  mask_feature_prob: 0.005
+  layerdrop: 0.05
+  ctc_loss_reduction: "mean"
+  ctc_zero_infinity: true
+
+data:
+  train_manifest: "manifests/stage1_click_train.jsonl"
+  dev_manifest: "manifests/stage1_click_dev.jsonl"
+  min_duration_sec: 0.5
+  max_duration_sec: 20.0
+  # Keep False if base vocab already supports dataset orthography cleanly;
+  # verify with `scripts/inspect_model_vocab.py` before launching GPU pod.
+  normalize_naq_ascii_clicks: true
+  # Mild temperature balancing across the 5 click languages (13h-43h)
+  temperature_alpha: 0.5
+
+augmentation:
+  # Clean click anchor stage (telephony augmentation activates in Stage 2)
+  telephony_prob: 0.0
+
+training:
+  output_dir: "checkpoints/stage1_click_anchor_v0.1"
+  # Effective batch size = 8 * 4 = 32 utterances (~120-160s audio per step on 24GB RTX 4090)
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 4
+  learning_rate: 4.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.10
+  lr_scheduler_type: "cosine"
+  num_train_epochs: 4.0
+  bf16: true
+  fp16: false
+  gradient_checkpointing: true
+  logging_steps: 50
+  eval_strategy: "steps"
+  eval_steps: 400
+  save_strategy: "steps"
+  save_steps: 400
+  save_total_limit: 2
+  metric_for_best_model: "macro_cer"
+  dataloader_num_workers: 4
+  report_to: ["none"]
+  # Set to your private staging repo on Hugging Face before launching Lium pod, e.g.:
+  # hub_model_id: "<your-hf-username>/click-asr-omni-300m-stage1-staging"
+  hub_model_id: null
+  hub_private_repo: true

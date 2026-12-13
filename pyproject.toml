@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "click-asr"
+version = "0.1.0"
+description = "Apache-2.0 CPU-ONNX multilingual ASR for 13 Southern African & click languages (based on omniASR-CTC-300M-v2)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch>=2.2.0,<2.3.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "torch>=2.6.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "transformers>=5.21.0",
+    "datasets>=2.20.0",
+    "accelerate>=0.34.0",
+    "huggingface-hub>=0.25.0",
+    "safetensors>=0.4.3",
+    "sentencepiece>=0.2.0,<0.2.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sentencepiece>=0.2.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "numpy>=1.26.0,<2.0.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "numpy>=1.26.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "scipy>=1.11.0",
+    "soundfile>=0.12.1",
+    "jiwer>=3.0.4",
+    "pyyaml>=6.0.1",
+    "tqdm>=4.66.0",
+    "onnx>=1.16.0",
+    "onnxruntime>=1.18.0,<1.20.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "onnxruntime>=1.18.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "psutil>=5.9.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "ruff>=0.6.0",
+]
+audio = [
+    "librosa>=0.10.2",
+    "torchaudio>=2.2.0",
+]
+tracking = [
+    "wandb>=0.18.0",
+]
+export = [
+    "onnxscript>=0.1.0",
+]
+
+[tool.uv]
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/click_asr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
