@@ -639,6 +639,75 @@ def prepare_swivuriso(
     return _write_split_triplet(out_dir, "swivuriso", train_records, dev_records, test_records)
 
 
+def prepare_odyssey(
+    audio_dir: Path,
+    out_dir: Path,
+    *,
+    limit: int | None = None,
+    norm_cfg: NormalizationConfig,
+) -> Path:
+    """Build strictly eval-only SA code-switching manifest from Odyssey v0.1."""
+    from datasets import load_dataset
+
+    repo_id = "ODYSSEYAILABS/odyssey-sa-voice-corpus-v0.1"
+    logger.info("Loading %s (eval-only)...", repo_id)
+    ds_dict = load_dataset(repo_id)
+
+    records: list[ManifestRecord] = []
+    skipped = 0
+    for split_name, ds in ds_dict.items():
+        for idx, row in enumerate(tqdm(ds, desc=f"Odyssey ({split_name})")):
+            if limit is not None and len(records) >= limit:
+                break
+            raw_text = str(
+                _pick_first_present(row, ("transcript", "transcription", "text", "sentence"), "")
+            )
+            lang_field = str(
+                _pick_first_present(row, ("language", "primary_language", "lang", "languages"), "eng")
+            )
+            primary_lang = lang_field.replace("/", ",").replace("+", ",").split(",")[0].strip()
+            try:
+                iso = canonicalize_lang(primary_lang)
+            except ValueError:
+                iso = "eng"
+
+            norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
+            if not norm_text:
+                skipped += 1
+                continue
+
+            raw_spk = str(
+                _pick_first_present(row, ("speaker_id", "speaker", "id"), f"{split_name}_{idx}")
+            )
+            spk = canonicalize_speaker_id("odyssey", raw_spk)
+            rec_id = f"odyssey_{split_name}_{row.get('id', idx)}"
+            wav_path = audio_dir / iso / f"{rec_id}.wav"
+            dur = _save_wav_16k(row["audio"], wav_path)
+
+            records.append(
+                ManifestRecord(
+                    id=rec_id,
+                    audio_path=str(wav_path),
+                    text=norm_text,
+                    raw_text=raw_text,
+                    lang=iso,
+                    speaker_id=spk,
+                    dataset="odyssey",
+                    split="test",
+                    duration_sec=round(dur, 4),
+                    sample_rate=TARGET_SR,
+                    is_telephony=False,
+                    sub_split=lang_field,
+                )
+            )
+
+    out_path = out_dir / "odyssey_test.jsonl"
+    write_manifest(records, out_path)
+    _write_summary(out_dir / "odyssey_summary.json", {"test": summarize_manifest(records)})
+    logger.info("Wrote %d Odyssey eval records (skipped=%d) -> %s", len(records), skipped, out_path)
+    return out_path
+
+
 def combine_stage_manifests(
     manifests_dir: Path,
     out_dir: Path,
@@ -705,7 +774,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build deterministic speaker-disjoint ASR manifests.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    for name in ("fleurs", "lwazi", "nchlt", "basis", "swivuriso"):
+    for name in ("fleurs", "lwazi", "nchlt", "basis", "swivuriso", "odyssey"):
         p = sub.add_parser(name)
         p.add_argument("--audio-dir", type=Path, required=True)
         p.add_argument("--out-dir", type=Path, default=Path("manifests"))
@@ -781,6 +850,13 @@ def main() -> None:
             dataset_id=args.dataset_id,
             max_hours_per_lang=args.max_hours_per_lang,
             seed=args.seed,
+            norm_cfg=norm_cfg,
+        )
+    elif args.command == "odyssey":
+        prepare_odyssey(
+            args.audio_dir,
+            args.out_dir,
+            limit=args.limit,
             norm_cfg=norm_cfg,
         )
 
