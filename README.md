@@ -19,7 +19,7 @@ Covers 13 Southern African languages — the 11 official South African languages
 | `naq` | Khoekhoegowab | `ǀ`, `ǁ`, `ǃ`, `ǂ` × 5 effluxes | `basis-click-speech` |
 | `nbl` | isiNdebele (South African) | `c`, `q`, `x` clusters | `NCHLT`, `Swivuriso` (capped), `Lwazi` |
 | `afr` | Afrikaans | — | `NCHLT`, `Lwazi`, `FLEURS` (eval) |
-| `eng` | South African English | — | `NCHLT`, `Lwazi` |
+| `eng` | South African English | — | `NCHLT-eng`, `FLEURS` (eval), `Odyssey` (eval) |
 | `nso` | Sepedi (Northern Sotho) | — | `NCHLT`, `Lwazi`, `FLEURS` (eval) |
 | `sot` | Sesotho (Southern Sotho) | `q` clusters | `NCHLT`, `Swivuriso` (capped), `Lwazi` |
 | `tsn` | Setswana | — | `NCHLT`, `Swivuriso` (capped), `Lwazi` |
@@ -45,7 +45,8 @@ South African isiNdebele (`nbl`) and Zimbabwean Northern Ndebele (`nde`) are tra
 | Dataset | Access | License | Role |
 |---|---|---|---|
 | [`basis-ai/basis-click-speech`](https://huggingface.co/datasets/basis-ai/basis-click-speech) | Gated (manual review) | `basis-data-license-1.0` | Stage 1 + Stage 2 (`zul`, `xho`, `ssw`, `nde`, `naq`; scripted splits only) |
-| [`dsfsi-anv/multilingual-nchlt-dataset`](https://huggingface.co/datasets/dsfsi-anv/multilingual-nchlt-dataset) | Open | SADiLaR / Research | Stage 2 11-language SA backbone (capped hours per language) |
+| [`dsfsi-anv/multilingual-nchlt-dataset`](https://huggingface.co/datasets/dsfsi-anv/multilingual-nchlt-dataset) | Open | SADiLaR / Research | Stage 2 10-language SA backbone (`afr`–`zul`, capped hours per language) |
+| [`danielshaps/nchlt_speech_eng`](https://huggingface.co/datasets/danielshaps/nchlt_speech_eng) | Open | `CC-BY-3.0` | Stage 2 South African English (`eng`) train + speaker-disjoint dev/test |
 | [`dsfsi-anv/za-african-next-voices-compressed`](https://huggingface.co/datasets/dsfsi-anv/za-african-next-voices-compressed) | Gated (click-through) | `CC-BY-4.0` (ASR only; no TTS) | Stage 2 streamed balanced subset (10–15h per language, 7 SA langs) |
 | [`rareRabbit/lwazi-asr-corpus-compressed`](https://huggingface.co/datasets/rareRabbit/lwazi-asr-corpus-compressed) | Open | Open research | Stage 2 8 kHz telephony train + held-out `Lwazi-8k` test set |
 | [`google/fleurs`](https://huggingface.co/datasets/google/fleurs) | Open | `CC-BY-4.0` | Eval only (`af_za`, `zu_za`, `xh_za`, `nso_za`, `en_us`) |
@@ -110,6 +111,7 @@ uv run python scripts/smoke_test_cpu.py
 uv run python scripts/prepare_manifests.py fleurs --audio-dir data/audio/fleurs --out-dir manifests
 uv run python scripts/prepare_manifests.py lwazi --audio-dir data/audio/lwazi --out-dir manifests
 uv run python scripts/prepare_manifests.py nchlt --audio-dir data/audio/nchlt --out-dir manifests --max-hours-per-lang 30
+uv run python scripts/prepare_manifests.py nchlt-eng --audio-dir data/audio/nchlt_eng --out-dir manifests --max-hours-per-lang 30
 uv run python scripts/prepare_manifests.py basis --audio-dir data/audio/basis --out-dir manifests --normalize-naq-ascii-clicks
 uv run python scripts/prepare_manifests.py swivuriso --audio-dir data/audio/swivuriso --out-dir manifests --dataset-id dsfsi-anv/za-african-next-voices-compressed --max-hours-per-lang 12
 
