@@ -24,7 +24,7 @@ uv sync --extra dev --extra tracking
 
 echo "=== [4/5] Verifying Hugging Face auth & CUDA PyTorch ==="
 if [ -n "${HF_TOKEN:-}" ]; then
-  uv run huggingface-cli login --token "$HF_TOKEN" --add-to-git-credential
+  uv run hf auth login --token "$HF_TOKEN" --add-to-git-credential
 else
   echo "WARNING: HF_TOKEN not set. Set HF_TOKEN before accessing gated datasets or pushing checkpoints."
 fi
