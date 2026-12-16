@@ -329,6 +329,12 @@ def run_training(
     dev_tel = [r.is_telephony for r in dev_records]
     pad_id = getattr(processor.tokenizer, "pad_token_id", 0) or 0
 
+    def _preprocess_logits_for_metrics(logits: Any, labels: Any) -> torch.Tensor:
+        del labels
+        if isinstance(logits, tuple):
+            logits = logits[0]
+        return torch.argmax(logits, dim=-1)
+
     def _decode_batch(token_ids: np.ndarray, *, group_tokens: bool) -> list[str]:
         if hasattr(processor, "batch_decode"):
             return processor.batch_decode(
@@ -340,11 +346,12 @@ def run_training(
         ]
 
     def compute_metrics(pred: Any) -> dict[str, float]:
-        pred_logits = pred.predictions
-        if isinstance(pred_logits, tuple):
-            pred_logits = pred_logits[0]
-        pred_ids = np.argmax(pred_logits, axis=-1)
-
+        preds = pred.predictions
+        if isinstance(preds, tuple):
+            preds = preds[0]
+        pred_ids = np.argmax(preds, axis=-1) if preds.ndim == 3 else preds
+        # Trainer pads variable-length eval batches with -100; replace before decoding.
+        pred_ids = np.where(pred_ids != -100, pred_ids, pad_id)
         label_ids = np.where(pred.label_ids != -100, pred.label_ids, pad_id)
         pred_str = _decode_batch(pred_ids, group_tokens=True)
         label_str = _decode_batch(label_ids, group_tokens=False)
@@ -371,9 +378,10 @@ def run_training(
             out["telephony_cer"] = float(tel_rep["cer"])
         return out
 
-    # Support both `eval_strategy` (transformers >=4.46) and legacy `evaluation_strategy`
+    # Support transformers 5.x (`eval_strategy`, float `warmup_steps`) and legacy 4.x kwargs
     ta_sig = inspect.signature(TrainingArguments.__init__).parameters
     eval_key = "eval_strategy" if "eval_strategy" in ta_sig else "evaluation_strategy"
+    warmup_key = "warmup_ratio" if "warmup_ratio" in ta_sig else "warmup_steps"
     hub_model_id = train_cfg.get("hub_model_id")
 
     use_bf16 = bool(train_cfg.get("bf16", True)) and torch.cuda.is_available()
@@ -386,7 +394,7 @@ def run_training(
         "gradient_accumulation_steps": int(train_cfg.get("gradient_accumulation_steps", 4)),
         "learning_rate": float(train_cfg.get("learning_rate", 3e-5)),
         "weight_decay": float(train_cfg.get("weight_decay", 0.01)),
-        "warmup_ratio": float(train_cfg.get("warmup_ratio", 0.10)),
+        warmup_key: float(train_cfg.get("warmup_ratio", 0.10)),
         "lr_scheduler_type": str(train_cfg.get("lr_scheduler_type", "cosine")),
         "num_train_epochs": float(train_cfg.get("num_train_epochs", 4.0)),
         "max_steps": int(max_steps_override) if max_steps_override is not None else int(train_cfg.get("max_steps", -1)),
@@ -427,6 +435,7 @@ def run_training(
         "eval_dataset": dev_ds,
         "data_collator": collator,
         "compute_metrics": compute_metrics,
+        "preprocess_logits_for_metrics": _preprocess_logits_for_metrics,
         "sample_weights": sample_weights,
     }
     trainer_sig = inspect.signature(Trainer.__init__).parameters
