@@ -1,0 +1,56 @@
+[
+  {
+    "onnx_path": "onnx_exports/click-asr-omni-300m/model.onnx",
+    "model_size_mb": 1243.77,
+    "num_threads": 4,
+    "cpu_platform": "x86_64",
+    "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "peak_rss_mb": 2027.23,
+    "rss_delta_mb": 1975.08,
+    "benchmarks": {
+      "5s": {
+        "mean_ms": 202.98,
+        "p50_ms": 202.64,
+        "p95_ms": 204.49,
+        "mean_rtf": 0.0406,
+        "p50_rtf": 0.0405,
+        "p95_rtf": 0.0409
+      },
+      "15s": {
+        "mean_ms": 763.6,
+        "p50_ms": 762.87,
+        "p95_ms": 787.56,
+        "mean_rtf": 0.0509,
+        "p50_rtf": 0.0509,
+        "p95_rtf": 0.0525
+      }
+    }
+  },
+  {
+    "onnx_path": "onnx_exports/click-asr-omni-300m/model.int8.onnx",
+    "model_size_mb": 312.18,
+    "num_threads": 4,
+    "cpu_platform": "x86_64",
+    "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "peak_rss_mb": 1243.06,
+    "rss_delta_mb": 1166.89,
+    "benchmarks": {
+      "5s": {
+        "mean_ms": 154.93,
+        "p50_ms": 153.77,
+        "p95_ms": 164.57,
+        "mean_rtf": 0.031,
+        "p50_rtf": 0.0308,
+        "p95_rtf": 0.0329
+      },
+      "15s": {
+        "mean_ms": 606.67,
+        "p50_ms": 606.43,
+        "p95_ms": 608.73,
+        "mean_rtf": 0.0404,
+        "p50_rtf": 0.0404,
+        "p95_rtf": 0.0406
+      }
+    }
+  }
+]
