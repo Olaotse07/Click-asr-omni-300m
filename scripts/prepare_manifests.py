@@ -394,6 +394,10 @@ def prepare_nchlt(
     records: list[ManifestRecord] = []
     skipped = 0
 
+    train_stream_cap_sec = (
+        max_hours_per_lang * 3600.0 * 1.25 if max_hours_per_lang > 0 else float("inf")
+    )
+
     for iso in selected:
         for split_name in ("train", "validation", "test"):
             logger.info("Streaming dsfsi-anv/multilingual-nchlt-dataset (%s / %s)...", iso, split_name)
@@ -405,8 +409,14 @@ def prepare_nchlt(
                 logger.warning("Skipping NCHLT %s/%s: %s", iso, split_name, exc)
                 continue
 
+            if split_name == "train" and max_hours_per_lang > 0:
+                ds = ds.shuffle(seed=seed, buffer_size=2000)
+
+            split_acc_sec = 0.0
             for idx, row in enumerate(tqdm(ds, desc=f"NCHLT {iso}/{split_name}")):
                 if limit is not None and len(records) >= limit:
+                    break
+                if split_name == "train" and split_acc_sec >= train_stream_cap_sec:
                     break
                 raw_text = str(row.get("text", ""))
                 norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
@@ -427,6 +437,7 @@ def prepare_nchlt(
                     skipped += 1
                     continue
 
+                split_acc_sec += dur
                 records.append(
                     ManifestRecord(
                         id=rec_id,
@@ -488,11 +499,19 @@ def prepare_nchlt_eng(
     records: list[ManifestRecord] = []
     skipped = 0
 
+    train_stream_cap_sec = max_hours * 3600.0 * 1.25 if max_hours > 0 else float("inf")
+
     for split_name in ("train", "test"):
         logger.info("Streaming %s (%s)...", repo_id, split_name)
         ds = load_dataset(repo_id, split=split_name, streaming=True)
+        if split_name == "train" and max_hours > 0:
+            ds = ds.shuffle(seed=seed, buffer_size=2000)
+
+        split_acc_sec = 0.0
         for idx, row in enumerate(tqdm(ds, desc=f"NCHLT-eng/{split_name}")):
             if limit is not None and len(records) >= limit:
+                break
+            if split_name == "train" and split_acc_sec >= train_stream_cap_sec:
                 break
             if row.get("typos") is True or row.get("disfluency") is True:
                 skipped += 1
@@ -515,6 +534,7 @@ def prepare_nchlt_eng(
                 skipped += 1
                 continue
 
+            split_acc_sec += dur
             records.append(
                 ManifestRecord(
                     id=rec_id,
