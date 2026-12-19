@@ -1,0 +1,205 @@
+{
+  "overall": {
+    "wer": 0.500034,
+    "cer": 0.124963,
+    "num_utterances": 3596
+  },
+  "macro": {
+    "macro_wer": 0.556365,
+    "macro_cer": 0.146075,
+    "macro_click_cluster_cer": 0.329845,
+    "num_languages": 5
+  },
+  "per_language": {
+    "afr": {
+      "wer": 0.926971,
+      "cer": 0.240796,
+      "num_utterances": 264,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "eng": {
+      "wer": 0.517942,
+      "cer": 0.187084,
+      "num_utterances": 647,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "nso": {
+      "wer": 0.450116,
+      "cer": 0.114764,
+      "num_utterances": 790,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "xho": {
+      "wer": 0.496593,
+      "cer": 0.107831,
+      "num_utterances": 1041,
+      "is_click_language": true,
+      "click_cluster_cer": 0.24809,
+      "click_place_cer": 0.176518,
+      "click_recall": 0.84037,
+      "click_precision": 0.827723,
+      "ref_clicks": 2487,
+      "hyp_clicks": 2525,
+      "click_errors": {
+        "substitutions": 215,
+        "deletions": 182,
+        "insertions": 220
+      },
+      "top_confusions": [
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 146
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 99
+        },
+        {
+          "ref": "ch",
+          "hyp": "<DEL>",
+          "count": 50
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "x",
+          "count": 25
+        },
+        {
+          "ref": "gq",
+          "hyp": "q",
+          "count": 17
+        },
+        {
+          "ref": "ch",
+          "hyp": "c",
+          "count": 16
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "ch",
+          "count": 16
+        },
+        {
+          "ref": "c",
+          "hyp": "ch",
+          "count": 13
+        },
+        {
+          "ref": "nc",
+          "hyp": "<DEL>",
+          "count": 13
+        },
+        {
+          "ref": "ngq",
+          "hyp": "nq",
+          "count": 12
+        }
+      ]
+    },
+    "zul": {
+      "wer": 0.390204,
+      "cer": 0.079899,
+      "num_utterances": 854,
+      "is_click_language": true,
+      "click_cluster_cer": 0.4116,
+      "click_place_cer": 0.322851,
+      "click_recall": 0.675751,
+      "click_precision": 0.679073,
+      "ref_clicks": 1431,
+      "hyp_clicks": 1424,
+      "click_errors": {
+        "substitutions": 332,
+        "deletions": 132,
+        "insertions": 125
+      },
+      "top_confusions": [
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 81
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 66
+        },
+        {
+          "ref": "c",
+          "hyp": "q",
+          "count": 53
+        },
+        {
+          "ref": "ch",
+          "hyp": "<DEL>",
+          "count": 27
+        },
+        {
+          "ref": "x",
+          "hyp": "q",
+          "count": 17
+        },
+        {
+          "ref": "ngq",
+          "hyp": "nq",
+          "count": 17
+        },
+        {
+          "ref": "ch",
+          "hyp": "qh",
+          "count": 16
+        },
+        {
+          "ref": "gc",
+          "hyp": "gq",
+          "count": 14
+        },
+        {
+          "ref": "q",
+          "hyp": "c",
+          "count": 14
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "x",
+          "count": 14
+        }
+      ]
+    }
+  },
+  "clean_16k": {
+    "wer": 0.500034,
+    "cer": 0.124963,
+    "num_utterances": 3596
+  },
+  "runtime": {
+    "total_audio_sec": 52320.91,
+    "elapsed_sec": 69.76,
+    "rtf": 0.00133
+  },
+  "model_id": "checkpoints/stage2_sa13_telephony_v1.0/best_model",
+  "backend": "ctc",
+  "manifest": "manifests/fleurs_test.jsonl"
+}

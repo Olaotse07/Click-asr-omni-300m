@@ -1,0 +1,418 @@
+{
+  "overall": {
+    "wer": 0.562646,
+    "cer": 0.126964,
+    "num_utterances": 42198
+  },
+  "macro": {
+    "macro_wer": 0.537367,
+    "macro_cer": 0.119883,
+    "macro_click_cluster_cer": 0.487723,
+    "num_languages": 10
+  },
+  "per_language": {
+    "afr": {
+      "wer": 0.558904,
+      "cer": 0.085632,
+      "num_utterances": 6128,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "nbl": {
+      "wer": 0.55401,
+      "cer": 0.092294,
+      "num_utterances": 753,
+      "is_click_language": true,
+      "click_cluster_cer": 0.690647,
+      "click_place_cer": 0.647482,
+      "click_recall": 0.381295,
+      "click_precision": 0.456897,
+      "ref_clicks": 139,
+      "hyp_clicks": 116,
+      "click_errors": {
+        "substitutions": 53,
+        "deletions": 33,
+        "insertions": 10
+      },
+      "top_confusions": [
+        {
+          "ref": "q",
+          "hyp": "c",
+          "count": 20
+        },
+        {
+          "ref": "xh",
+          "hyp": "<DEL>",
+          "count": 11
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 10
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 7
+        },
+        {
+          "ref": "qh",
+          "hyp": "ch",
+          "count": 7
+        },
+        {
+          "ref": "nq",
+          "hyp": "nc",
+          "count": 6
+        },
+        {
+          "ref": "x",
+          "hyp": "<DEL>",
+          "count": 5
+        },
+        {
+          "ref": "nq",
+          "hyp": "<DEL>",
+          "count": 5
+        },
+        {
+          "ref": "nqh",
+          "hyp": "nch",
+          "count": 4
+        },
+        {
+          "ref": "nc",
+          "hyp": "ngc",
+          "count": 3
+        }
+      ]
+    },
+    "nso": {
+      "wer": 0.558007,
+      "cer": 0.157758,
+      "num_utterances": 5654,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "sot": {
+      "wer": 0.681992,
+      "cer": 0.204322,
+      "num_utterances": 5130,
+      "is_click_language": true,
+      "click_cluster_cer": 0.94,
+      "click_place_cer": 0.88,
+      "click_recall": 0.4,
+      "click_precision": 0.5,
+      "ref_clicks": 100,
+      "hyp_clicks": 80,
+      "click_errors": {
+        "substitutions": 6,
+        "deletions": 54,
+        "insertions": 34
+      },
+      "top_confusions": [
+        {
+          "ref": "q",
+          "hyp": "<DEL>",
+          "count": 41
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "q",
+          "count": 34
+        },
+        {
+          "ref": "qh",
+          "hyp": "<DEL>",
+          "count": 11
+        },
+        {
+          "ref": "q",
+          "hyp": "qh",
+          "count": 4
+        },
+        {
+          "ref": "nq",
+          "hyp": "<DEL>",
+          "count": 2
+        },
+        {
+          "ref": "qh",
+          "hyp": "q",
+          "count": 2
+        }
+      ]
+    },
+    "ssw": {
+      "wer": 0.614023,
+      "cer": 0.097512,
+      "num_utterances": 4234,
+      "is_click_language": true,
+      "click_cluster_cer": 0.337273,
+      "click_place_cer": 0.257273,
+      "click_recall": 0.734545,
+      "click_precision": 0.710642,
+      "ref_clicks": 1100,
+      "hyp_clicks": 1137,
+      "click_errors": {
+        "substitutions": 250,
+        "deletions": 42,
+        "insertions": 79
+      },
+      "top_confusions": [
+        {
+          "ref": "c",
+          "hyp": "q",
+          "count": 95
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "x",
+          "count": 37
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 20
+        },
+        {
+          "ref": "nc",
+          "hyp": "ngc",
+          "count": 17
+        },
+        {
+          "ref": "c",
+          "hyp": "gc",
+          "count": 16
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 15
+        },
+        {
+          "ref": "gc",
+          "hyp": "c",
+          "count": 14
+        },
+        {
+          "ref": "ngc",
+          "hyp": "ngq",
+          "count": 12
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "ch",
+          "count": 11
+        },
+        {
+          "ref": "nc",
+          "hyp": "nq",
+          "count": 10
+        }
+      ]
+    },
+    "tsn": {
+      "wer": 0.48329,
+      "cer": 0.114525,
+      "num_utterances": 5886,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "tso": {
+      "wer": 0.380266,
+      "cer": 0.078154,
+      "num_utterances": 4481,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "ven": {
+      "wer": 0.79834,
+      "cer": 0.247303,
+      "num_utterances": 4766,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    },
+    "xho": {
+      "wer": 0.351602,
+      "cer": 0.060184,
+      "num_utterances": 746,
+      "is_click_language": true,
+      "click_cluster_cer": 0.219626,
+      "click_place_cer": 0.088785,
+      "click_recall": 0.785047,
+      "click_precision": 0.815534,
+      "ref_clicks": 214,
+      "hyp_clicks": 206,
+      "click_errors": {
+        "substitutions": 37,
+        "deletions": 9,
+        "insertions": 1
+      },
+      "top_confusions": [
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 4
+        },
+        {
+          "ref": "q",
+          "hyp": "gq",
+          "count": 4
+        },
+        {
+          "ref": "gc",
+          "hyp": "c",
+          "count": 3
+        },
+        {
+          "ref": "gq",
+          "hyp": "q",
+          "count": 3
+        },
+        {
+          "ref": "x",
+          "hyp": "q",
+          "count": 3
+        },
+        {
+          "ref": "ch",
+          "hyp": "<DEL>",
+          "count": 2
+        },
+        {
+          "ref": "ngc",
+          "hyp": "nc",
+          "count": 2
+        },
+        {
+          "ref": "nkq",
+          "hyp": "ngq",
+          "count": 2
+        },
+        {
+          "ref": "nc",
+          "hyp": "<DEL>",
+          "count": 2
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 1
+        }
+      ]
+    },
+    "zul": {
+      "wer": 0.393235,
+      "cer": 0.06115,
+      "num_utterances": 4420,
+      "is_click_language": true,
+      "click_cluster_cer": 0.25107,
+      "click_place_cer": 0.156919,
+      "click_recall": 0.791726,
+      "click_precision": 0.805515,
+      "ref_clicks": 1402,
+      "hyp_clicks": 1378,
+      "click_errors": {
+        "substitutions": 208,
+        "deletions": 84,
+        "insertions": 60
+      },
+      "top_confusions": [
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 31
+        },
+        {
+          "ref": "q",
+          "hyp": "c",
+          "count": 22
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 21
+        },
+        {
+          "ref": "gq",
+          "hyp": "q",
+          "count": 19
+        },
+        {
+          "ref": "gc",
+          "hyp": "c",
+          "count": 17
+        },
+        {
+          "ref": "c",
+          "hyp": "q",
+          "count": 16
+        },
+        {
+          "ref": "q",
+          "hyp": "<DEL>",
+          "count": 15
+        },
+        {
+          "ref": "ngq",
+          "hyp": "nq",
+          "count": 13
+        },
+        {
+          "ref": "ngq",
+          "hyp": "<DEL>",
+          "count": 12
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "x",
+          "count": 11
+        }
+      ]
+    }
+  },
+  "clean_16k": {
+    "wer": 0.562646,
+    "cer": 0.126964,
+    "num_utterances": 42198
+  },
+  "runtime": {
+    "total_audio_sec": 163861.32,
+    "elapsed_sec": 161.19,
+    "rtf": 0.00098
+  },
+  "model_id": "hf-audio/omniasr-ctc-300m-v2",
+  "backend": "ctc",
+  "manifest": "manifests/nchlt_test.jsonl"
+}
