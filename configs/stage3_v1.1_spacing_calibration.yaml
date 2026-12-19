@@ -1,0 +1,56 @@
+# Stage 3 / v1.1: Full-Sentence Spacing Calibration (Afrikaans + English + 11-Lang Replay)
+# Fixes the NCHLT 2.9-word space-suppression bug on natural full sentences (FLEURS afr/eng)
+# without leaking any FLEURS data and while preserving Basis click + Lwazi-8k gains.
+
+seed: 42
+
+model:
+  model_id: "checkpoints/stage2_sa13_telephony_v1.0/best_model"
+  freeze_feature_encoder: true
+  mask_time_prob: 0.05
+  mask_feature_prob: 0.005
+  layerdrop: 0.05
+  ctc_loss_reduction: "mean"
+  ctc_zero_infinity: true
+
+data:
+  train_manifest: "manifests/v1_1_calib_train.jsonl"
+  dev_manifest: "manifests/stage2_sa13_dev_fast.jsonl"
+  min_duration_sec: 0.5
+  max_duration_sec: 40.0
+  normalize_naq_ascii_clicks: true
+  # Mild balancing so full-sentence afr/eng + all 11 replay langs see healthy gradient share
+  temperature_alpha: 0.5
+
+augmentation:
+  telephony_prob: 0.20
+  snr_db_min: 10.0
+  snr_db_max: 25.0
+  apply_mulaw: true
+  apply_bandpass: true
+
+training:
+  output_dir: "checkpoints/stage3_v1.1_calibrated"
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 8
+  learning_rate: 1.5e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.10
+  lr_scheduler_type: "cosine"
+  num_train_epochs: 1.0
+  max_steps: 1800
+  bf16: true
+  fp16: false
+  gradient_checkpointing: true
+  logging_steps: 100
+  eval_strategy: "steps"
+  eval_steps: 450
+  save_strategy: "steps"
+  save_steps: 450
+  save_total_limit: 2
+  metric_for_best_model: "macro_cer"
+  dataloader_num_workers: 8
+  report_to: ["none"]
+  hub_model_id: null
+  hub_private_repo: true
