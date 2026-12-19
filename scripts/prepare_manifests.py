@@ -383,7 +383,7 @@ def prepare_nchlt(
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
     """Build speaker-disjoint NCHLT splits across all 10 per-language configs."""
-    from datasets import load_dataset
+    from datasets import Audio, load_dataset
 
     selected = (
         [c for c in NCHLT_LANG_CONFIGS if c in {canonicalize_lang(x) for x in langs}]
@@ -404,7 +404,7 @@ def prepare_nchlt(
             try:
                 ds = load_dataset(
                     "dsfsi-anv/multilingual-nchlt-dataset", iso, split=split_name, streaming=True
-                )
+                ).cast_column("audio", Audio(decode=False))
             except Exception as exc:
                 logger.warning("Skipping NCHLT %s/%s: %s", iso, split_name, exc)
                 continue
@@ -493,7 +493,7 @@ def prepare_nchlt_eng(
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
     """Build speaker-disjoint South African English splits from `danielshaps/nchlt_speech_eng` (CC-BY-3.0)."""
-    from datasets import load_dataset
+    from datasets import Audio, load_dataset
 
     repo_id = "danielshaps/nchlt_speech_eng"
     records: list[ManifestRecord] = []
@@ -503,7 +503,9 @@ def prepare_nchlt_eng(
 
     for split_name in ("train", "test"):
         logger.info("Streaming %s (%s)...", repo_id, split_name)
-        ds = load_dataset(repo_id, split=split_name, streaming=True)
+        ds = load_dataset(repo_id, split=split_name, streaming=True).cast_column(
+            "audio", Audio(decode=False)
+        )
         if split_name == "train" and max_hours > 0:
             ds = ds.shuffle(seed=seed, buffer_size=2000)
 
@@ -584,12 +586,13 @@ def prepare_basis_click_speech(
     train_ratio: float = 0.85,
     dev_ratio: float = 0.05,
     test_ratio: float = 0.10,
+    max_duration_sec: float = 40.0,
     seed: int = 42,
     limit: int | None = None,
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
     """Build speaker-disjoint splits from all 13 scripted `basis-ai/basis-click-speech` configs."""
-    from datasets import load_dataset
+    from datasets import Audio, load_dataset
 
     records: list[ManifestRecord] = []
     skipped = 0
@@ -598,10 +601,17 @@ def prepare_basis_click_speech(
         if limit is not None and len(records) >= limit:
             break
         logger.info("Loading basis-ai/basis-click-speech config=%s (lang=%s)...", cfg_name, iso)
-        ds = load_dataset("basis-ai/basis-click-speech", cfg_name, split="train", streaming=True)
+        ds = load_dataset(
+            "basis-ai/basis-click-speech", cfg_name, split="train", streaming=True
+        ).cast_column("audio", Audio(decode=False))
         for idx, row in enumerate(tqdm(ds, desc=f"Basis {cfg_name}")):
             if limit is not None and len(records) >= limit:
                 break
+
+            meta_dur = row.get("duration_s")
+            if meta_dur is not None and (float(meta_dur) < 0.5 or float(meta_dur) > max_duration_sec):
+                skipped += 1
+                continue
 
             raw_text = str(_pick_first_present(row, ("given_line", "text", "transcription"), ""))
             norm_text = normalize_text(raw_text, lang=iso, config=norm_cfg)
@@ -619,7 +629,7 @@ def prepare_basis_click_speech(
             wav_path = audio_dir / iso / f"{rec_id}.wav"
             dur = _save_wav_16k(row["audio"], wav_path)
 
-            ok, _ = is_valid_utterance(dur, norm_text)
+            ok, _ = is_valid_utterance(dur, norm_text, max_duration_sec=max_duration_sec)
             if not ok:
                 skipped += 1
                 continue
@@ -671,7 +681,7 @@ def prepare_swivuriso(
     norm_cfg: NormalizationConfig,
 ) -> dict[str, Path]:
     """Stream a capped balanced slice from Swivuriso (`train`, `dev`, `dev_test`)."""
-    from datasets import load_dataset
+    from datasets import Audio, load_dataset
 
     max_sec = max_hours_per_lang * 3600.0
     train_records: list[ManifestRecord] = []
@@ -689,7 +699,9 @@ def prepare_swivuriso(
                 "Streaming %s (%s / %s, cap=%.1fh)...", dataset_id, iso, hf_split, cap_sec / 3600.0
             )
             try:
-                ds = load_dataset(dataset_id, iso, split=hf_split, streaming=True)
+                ds = load_dataset(
+                    dataset_id, iso, split=hf_split, streaming=True
+                ).cast_column("audio", Audio(decode=False))
             except Exception as exc:
                 logger.warning("Skipping %s/%s (%s): %s", dataset_id, iso, hf_split, exc)
                 continue
