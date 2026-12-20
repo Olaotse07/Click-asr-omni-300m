@@ -202,8 +202,16 @@ class ONNXCTCPredictor:
         num_threads: int = 4,
         blank_id: int = 0,
         word_delimiter: str | None = None,
+        beam_width: int = 1,
+        token_top_k: int = 10,
+        lm_path: str | Path | None = None,
+        lm_alpha: float = 0.5,
+        lm_beta: float = 0.8,
+        apply_itn_post: bool = False,
     ) -> None:
         import onnxruntime as ort
+
+        from click_asr.eval.beam_decode import load_ngram_lm
 
         sess_opts = ort.SessionOptions()
         sess_opts.intra_op_num_threads = num_threads
@@ -221,6 +229,12 @@ class ONNXCTCPredictor:
         self.blank_id = blank_id
         self.word_delimiter = word_delimiter
         self.id_to_token = self._load_tokens(tokens_path)
+        self.beam_width = max(1, int(beam_width))
+        self.token_top_k = max(1, int(token_top_k))
+        self.lm = load_ngram_lm(lm_path)
+        self.lm_alpha = lm_alpha
+        self.lm_beta = lm_beta
+        self.apply_itn_post = apply_itn_post
 
     @staticmethod
     def _load_tokens(tokens_path: str | Path) -> dict[int, str]:
@@ -261,21 +275,46 @@ class ONNXCTCPredictor:
             chars.append(" " if (self.word_delimiter and tok == self.word_delimiter) else tok)
         return "".join(chars).replace("▁", " ").strip()
 
+    def infer_logits(self, wav: np.ndarray) -> np.ndarray:
+        """Run a single waveform through ONNX Runtime and return frame logits ``(T, V)``."""
+        norm_wav = self._normalize_waveform(wav)
+        inp = norm_wav[None, None, :] if self.input_rank == 3 else norm_wav[None, :]
+        return self.session.run([self.output_name], {self.input_name: inp})[0][0]
+
+    def decode_logits(self, logits: np.ndarray, *, lang: str | None = None) -> str:
+        """Decode frame logits using greedy argmax or prefix beam search (+ optional LM & ITN)."""
+        from click_asr.eval.beam_decode import ctc_prefix_beam_decode
+        from click_asr.eval.itn import apply_itn
+
+        if self.beam_width > 1 or self.lm is not None:
+            text = ctc_prefix_beam_decode(
+                logits,
+                self.id_to_token,
+                blank_id=self.blank_id,
+                space_token=self.word_delimiter or " ",
+                beam_width=max(self.beam_width, 8),
+                token_top_k=self.token_top_k,
+                lm=self.lm,
+                lm_alpha=self.lm_alpha,
+                lm_beta=self.lm_beta,
+            )
+        else:
+            pred_ids = np.argmax(logits, axis=-1)
+            text = self._ctc_greedy_decode(pred_ids)
+        if self.apply_itn_post:
+            text = apply_itn(text, lang=lang)
+        return text
+
     def transcribe_batch(
         self,
         waveforms: list[np.ndarray],
         langs: list[str],
     ) -> list[str]:
-        del langs
         # Run utterance-by-utterance on CPU to avoid unnecessary padding compute
-        outputs: list[str] = []
-        for wav in waveforms:
-            norm_wav = self._normalize_waveform(wav)
-            inp = norm_wav[None, None, :] if self.input_rank == 3 else norm_wav[None, :]
-            logits = self.session.run([self.output_name], {self.input_name: inp})[0]
-            pred_ids = np.argmax(logits[0], axis=-1)
-            outputs.append(self._ctc_greedy_decode(pred_ids))
-        return outputs
+        return [
+            self.decode_logits(self.infer_logits(wav), lang=lang)
+            for wav, lang in zip(waveforms, langs, strict=True)
+        ]
 
 
 def run_evaluation(
@@ -356,6 +395,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-md", type=Path, default=None)
     parser.add_argument("--save-predictions", type=Path, default=None)
     parser.add_argument("--title", default=None, help="Title for Markdown report.")
+    parser.add_argument("--beam-width", type=int, default=1, help="CTC prefix beam width (ONNX).")
+    parser.add_argument("--token-top-k", type=int, default=10, help="Top tokens/frame for beam search.")
+    parser.add_argument("--lm-path", type=Path, default=None, help="Optional .json.gz or KenLM file.")
+    parser.add_argument("--lm-alpha", type=float, default=0.5, help="LM weight.")
+    parser.add_argument("--lm-beta", type=float, default=0.8, help="Word insertion bonus.")
+    parser.add_argument("--itn", action="store_true", help="Apply lightweight English number ITN.")
     return parser.parse_args()
 
 
@@ -381,7 +426,16 @@ def main() -> None:
     else:
         if args.tokens is None:
             raise SystemExit("--tokens is required when --backend onnx")
-        predictor = ONNXCTCPredictor(args.model_id, args.tokens)
+        predictor = ONNXCTCPredictor(
+            args.model_id,
+            args.tokens,
+            beam_width=args.beam_width,
+            token_top_k=args.token_top_k,
+            lm_path=args.lm_path,
+            lm_alpha=args.lm_alpha,
+            lm_beta=args.lm_beta,
+            apply_itn_post=args.itn,
+        )
 
     report, pred_rows = run_evaluation(predictor, records, batch_size=args.batch_size)
     report["model_id"] = args.model_id
