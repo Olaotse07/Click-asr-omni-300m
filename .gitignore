@@ -21,6 +21,10 @@ build/
 /outputs/
 /onnx_exports/
 /wandb/
+/lm/
+*.arpa
+*.klm
+*.json.gz
 *.wav
 *.flac
 *.mp3
