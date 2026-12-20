@@ -1,5 +1,7 @@
 # click-asr-omni-300m
 
+- **Hugging Face model & INT8 ONNX:** [`Olaotse07/click-asr-omni-300m`](https://huggingface.co/Olaotse07/click-asr-omni-300m)
+
 Multilingual CTC speech recognition training, evaluation, and CPU-ONNX export pipeline built on [`hf-audio/omniasr-ctc-300m-v2`](https://huggingface.co/hf-audio/omniasr-ctc-300m-v2) (Apache-2.0, ~325M parameters).
 
 Covers 13 Southern African languages — the 11 official South African languages plus Khoekhoegowab (`naq`) and Northern/Zimbabwean Ndebele (`nde`) — with speaker-disjoint splits, click-consonant error metrics, 8 kHz telephony augmentation, and INT8 ONNX export for CPU inference.
