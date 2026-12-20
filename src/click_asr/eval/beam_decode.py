@@ -180,8 +180,8 @@ def ctc_prefix_beam_decode(
     beam_width: int = 16,
     token_top_k: int = 10,
     lm: WordLMScorer | None = None,
-    lm_alpha: float = 0.5,
-    lm_beta: float = 0.8,
+    lm_alpha: float = 0.15,
+    lm_beta: float = 2.4,
 ) -> str:
     """Run pruned CTC prefix beam search with optional word-level N-gram LM fusion.
 
@@ -236,10 +236,19 @@ def ctc_prefix_beam_decode(
         cand_ids.update(sid for sid in space_ids if sid < vocab_size and frame_lp[sid] > -12.0)
         cand_ids.discard(blank_id)
 
-        # Skip nearly-deterministic blank frames quickly
+        # Skip nearly-deterministic blank frames quickly (huge speedup on long CTC audio)
         best_non_blank = max((float(frame_lp[i]) for i in cand_ids), default=NEG_INF)
-        if blank_lp > -0.02 and best_non_blank < -4.0:
+        if blank_lp > -0.05 and best_non_blank < -3.0:
             next_beams: dict[tuple[str, int], tuple[float, float]] = {}
+            for key, (pb, pnb) in beams.items():
+                next_beams[key] = (_log_add(pb, pnb) + blank_lp, NEG_INF)
+            beams = next_beams
+            continue
+
+        # Also prune candidate tokens whose frame probability is negligible
+        cand_list = [tid for tid in cand_ids if float(frame_lp[tid]) > -8.0]
+        if not cand_list:
+            next_beams = {}
             for key, (pb, pnb) in beams.items():
                 next_beams[key] = (_log_add(pb, pnb) + blank_lp, NEG_INF)
             beams = next_beams
@@ -257,7 +266,7 @@ def ctc_prefix_beam_decode(
             next_beams_dd[nb_key][0] = _log_add(next_beams_dd[nb_key][0], p_tot + blank_lp)
 
             # 2. Extend with candidate tokens
-            for tid in cand_ids:
+            for tid in cand_list:
                 tok = id_to_token.get(tid, "")
                 if not tok or tok in _SPECIAL_TOKENS:
                     continue

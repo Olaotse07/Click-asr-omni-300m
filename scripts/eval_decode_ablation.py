@@ -105,8 +105,8 @@ def main() -> None:
     )
     parser.add_argument("--n-per-lang", type=int, default=6)
     parser.add_argument("--beam-width", type=int, default=12)
-    parser.add_argument("--lm-alpha", type=float, default=0.35)
-    parser.add_argument("--lm-beta", type=float, default=0.4)
+    parser.add_argument("--lm-alpha", type=float, default=0.15)
+    parser.add_argument("--lm-beta", type=float, default=2.4)
     parser.add_argument(
         "--output-json",
         type=Path,

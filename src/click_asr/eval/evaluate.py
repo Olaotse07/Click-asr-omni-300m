@@ -205,8 +205,8 @@ class ONNXCTCPredictor:
         beam_width: int = 1,
         token_top_k: int = 10,
         lm_path: str | Path | None = None,
-        lm_alpha: float = 0.5,
-        lm_beta: float = 0.8,
+        lm_alpha: float = 0.15,
+        lm_beta: float = 2.4,
         apply_itn_post: bool = False,
     ) -> None:
         import onnxruntime as ort
@@ -398,8 +398,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--beam-width", type=int, default=1, help="CTC prefix beam width (ONNX).")
     parser.add_argument("--token-top-k", type=int, default=10, help="Top tokens/frame for beam search.")
     parser.add_argument("--lm-path", type=Path, default=None, help="Optional .json.gz or KenLM file.")
-    parser.add_argument("--lm-alpha", type=float, default=0.5, help="LM weight.")
-    parser.add_argument("--lm-beta", type=float, default=0.8, help="Word insertion bonus.")
+    parser.add_argument("--lm-alpha", type=float, default=0.15, help="LM weight.")
+    parser.add_argument("--lm-beta", type=float, default=2.4, help="Word insertion bonus.")
     parser.add_argument("--itn", action="store_true", help="Apply lightweight English number ITN.")
     return parser.parse_args()
 
