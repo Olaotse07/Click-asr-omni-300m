@@ -1,0 +1,348 @@
+{
+  "overall": {
+    "wer": 0.307307,
+    "cer": 0.0606,
+    "num_utterances": 300
+  },
+  "macro": {
+    "macro_wer": 0.310542,
+    "macro_cer": 0.066366,
+    "macro_click_cluster_cer": 0.185499,
+    "num_languages": 5
+  },
+  "per_language": {
+    "naq": {
+      "wer": 0.388773,
+      "cer": 0.114999,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.186441,
+      "click_place_cer": 0.067797,
+      "click_recall": 0.847458,
+      "click_precision": 0.819672,
+      "ref_clicks": 295,
+      "hyp_clicks": 305,
+      "click_errors": {
+        "substitutions": 45,
+        "deletions": 0,
+        "insertions": 10
+      },
+      "top_confusions": [
+        {
+          "ref": "ǃ",
+          "hyp": "ǁ",
+          "count": 3
+        },
+        {
+          "ref": "ǁ",
+          "hyp": "ǁn",
+          "count": 3
+        },
+        {
+          "ref": "ǀh",
+          "hyp": "ǀkh",
+          "count": 3
+        },
+        {
+          "ref": "ǁ",
+          "hyp": "ǁg",
+          "count": 2
+        },
+        {
+          "ref": "ǂkh",
+          "hyp": "ǂh",
+          "count": 2
+        },
+        {
+          "ref": "ǂn",
+          "hyp": "ǂ",
+          "count": 2
+        },
+        {
+          "ref": "ǃg",
+          "hyp": "ǃ",
+          "count": 2
+        },
+        {
+          "ref": "ǀg",
+          "hyp": "ǀ",
+          "count": 2
+        },
+        {
+          "ref": "ǃkh",
+          "hyp": "ǃh",
+          "count": 2
+        },
+        {
+          "ref": "ǂg",
+          "hyp": "ǂ",
+          "count": 2
+        }
+      ]
+    },
+    "nde": {
+      "wer": 0.216567,
+      "cer": 0.03649,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.171717,
+      "click_place_cer": 0.151515,
+      "click_recall": 0.878788,
+      "click_precision": 0.896907,
+      "ref_clicks": 99,
+      "hyp_clicks": 97,
+      "click_errors": {
+        "substitutions": 5,
+        "deletions": 7,
+        "insertions": 5
+      },
+      "top_confusions": [
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 4
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 3
+        },
+        {
+          "ref": "x",
+          "hyp": "q",
+          "count": 2
+        },
+        {
+          "ref": "x",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "ch",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "ch",
+          "count": 1
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "qh",
+          "count": 1
+        },
+        {
+          "ref": "nc",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "nc",
+          "hyp": "ngc",
+          "count": 1
+        },
+        {
+          "ref": "q",
+          "hyp": "c",
+          "count": 1
+        }
+      ]
+    },
+    "ssw": {
+      "wer": 0.288235,
+      "cer": 0.048447,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.138462,
+      "click_place_cer": 0.092308,
+      "click_recall": 0.907692,
+      "click_precision": 0.893939,
+      "ref_clicks": 65,
+      "hyp_clicks": 66,
+      "click_errors": {
+        "substitutions": 4,
+        "deletions": 2,
+        "insertions": 3
+      },
+      "top_confusions": [
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 2
+        },
+        {
+          "ref": "ngc",
+          "hyp": "nc",
+          "count": 2
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 2
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "gc",
+          "count": 1
+        },
+        {
+          "ref": "nx",
+          "hyp": "c",
+          "count": 1
+        }
+      ]
+    },
+    "xho": {
+      "wer": 0.281542,
+      "cer": 0.054689,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.213483,
+      "click_place_cer": 0.11236,
+      "click_recall": 0.808989,
+      "click_precision": 0.847059,
+      "ref_clicks": 89,
+      "hyp_clicks": 85,
+      "click_errors": {
+        "substitutions": 11,
+        "deletions": 6,
+        "insertions": 2
+      },
+      "top_confusions": [
+        {
+          "ref": "ngc",
+          "hyp": "nc",
+          "count": 5
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 3
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 2
+        },
+        {
+          "ref": "ngx",
+          "hyp": "nx",
+          "count": 2
+        },
+        {
+          "ref": "x",
+          "hyp": "<DEL>",
+          "count": 2
+        },
+        {
+          "ref": "q",
+          "hyp": "gq",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "ngq",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "x",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "ngx",
+          "hyp": "ngc",
+          "count": 1
+        }
+      ]
+    },
+    "zul": {
+      "wer": 0.377593,
+      "cer": 0.077203,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.217391,
+      "click_place_cer": 0.086957,
+      "click_recall": 0.782609,
+      "click_precision": 0.8,
+      "ref_clicks": 46,
+      "hyp_clicks": 45,
+      "click_errors": {
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0
+      },
+      "top_confusions": [
+        {
+          "ref": "q",
+          "hyp": "x",
+          "count": 2
+        },
+        {
+          "ref": "nc",
+          "hyp": "c",
+          "count": 1
+        },
+        {
+          "ref": "nc",
+          "hyp": "ngc",
+          "count": 1
+        },
+        {
+          "ref": "ch",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "xh",
+          "hyp": "x",
+          "count": 1
+        },
+        {
+          "ref": "gq",
+          "hyp": "q",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "ch",
+          "count": 1
+        },
+        {
+          "ref": "q",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "gq",
+          "hyp": "qh",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "clean_16k": {
+    "wer": 0.307307,
+    "cer": 0.0606,
+    "num_utterances": 300
+  },
+  "runtime": {
+    "total_audio_sec": 3513.06,
+    "elapsed_sec": 144.55,
+    "rtf": 0.04115
+  },
+  "model_id": "onnx_exports/click-asr-omni-300m-v1.1/model.int8.onnx",
+  "backend": "onnx",
+  "manifest": "manifests/basis_parity_300.jsonl"
+}

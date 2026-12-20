@@ -1,0 +1,358 @@
+{
+  "overall": {
+    "wer": 0.294787,
+    "cer": 0.056453,
+    "num_utterances": 300
+  },
+  "macro": {
+    "macro_wer": 0.297621,
+    "macro_cer": 0.06219,
+    "macro_click_cluster_cer": 0.175442,
+    "num_languages": 5
+  },
+  "per_language": {
+    "naq": {
+      "wer": 0.388773,
+      "cer": 0.11277,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.172881,
+      "click_place_cer": 0.067797,
+      "click_recall": 0.861017,
+      "click_precision": 0.835526,
+      "ref_clicks": 295,
+      "hyp_clicks": 304,
+      "click_errors": {
+        "substitutions": 40,
+        "deletions": 1,
+        "insertions": 10
+      },
+      "top_confusions": [
+        {
+          "ref": "ǂkh",
+          "hyp": "ǂh",
+          "count": 3
+        },
+        {
+          "ref": "ǁ",
+          "hyp": "ǁn",
+          "count": 3
+        },
+        {
+          "ref": "ǃ",
+          "hyp": "ǁ",
+          "count": 2
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "ǁ",
+          "count": 2
+        },
+        {
+          "ref": "ǁ",
+          "hyp": "ǁg",
+          "count": 2
+        },
+        {
+          "ref": "ǂn",
+          "hyp": "ǂ",
+          "count": 2
+        },
+        {
+          "ref": "ǃg",
+          "hyp": "ǃ",
+          "count": 2
+        },
+        {
+          "ref": "ǃkh",
+          "hyp": "ǃh",
+          "count": 2
+        },
+        {
+          "ref": "ǂg",
+          "hyp": "ǂ",
+          "count": 2
+        },
+        {
+          "ref": "ǀh",
+          "hyp": "ǀkh",
+          "count": 2
+        }
+      ]
+    },
+    "nde": {
+      "wer": 0.201597,
+      "cer": 0.032655,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.161616,
+      "click_place_cer": 0.151515,
+      "click_recall": 0.888889,
+      "click_precision": 0.907216,
+      "ref_clicks": 99,
+      "hyp_clicks": 97,
+      "click_errors": {
+        "substitutions": 4,
+        "deletions": 7,
+        "insertions": 5
+      },
+      "top_confusions": [
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 4
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 3
+        },
+        {
+          "ref": "x",
+          "hyp": "q",
+          "count": 2
+        },
+        {
+          "ref": "x",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "ch",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "qh",
+          "count": 1
+        },
+        {
+          "ref": "nc",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "nc",
+          "hyp": "ngc",
+          "count": 1
+        },
+        {
+          "ref": "q",
+          "hyp": "c",
+          "count": 1
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "ch",
+          "count": 1
+        }
+      ]
+    },
+    "ssw": {
+      "wer": 0.271765,
+      "cer": 0.044997,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.123077,
+      "click_place_cer": 0.061538,
+      "click_recall": 0.907692,
+      "click_precision": 0.893939,
+      "ref_clicks": 65,
+      "hyp_clicks": 66,
+      "click_errors": {
+        "substitutions": 5,
+        "deletions": 1,
+        "insertions": 2
+      },
+      "top_confusions": [
+        {
+          "ref": "ngc",
+          "hyp": "nc",
+          "count": 2
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 1
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "gc",
+          "count": 1
+        },
+        {
+          "ref": "nx",
+          "hyp": "c",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "nch",
+          "hyp": "nc",
+          "count": 1
+        }
+      ]
+    },
+    "xho": {
+      "wer": 0.266355,
+      "cer": 0.050973,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.202247,
+      "click_place_cer": 0.101124,
+      "click_recall": 0.820225,
+      "click_precision": 0.858824,
+      "ref_clicks": 89,
+      "hyp_clicks": 85,
+      "click_errors": {
+        "substitutions": 10,
+        "deletions": 6,
+        "insertions": 2
+      },
+      "top_confusions": [
+        {
+          "ref": "ngc",
+          "hyp": "nc",
+          "count": 5
+        },
+        {
+          "ref": "c",
+          "hyp": "<DEL>",
+          "count": 3
+        },
+        {
+          "ref": "<INS>",
+          "hyp": "c",
+          "count": 2
+        },
+        {
+          "ref": "x",
+          "hyp": "<DEL>",
+          "count": 2
+        },
+        {
+          "ref": "q",
+          "hyp": "gq",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "ngq",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "ngx",
+          "hyp": "nx",
+          "count": 1
+        },
+        {
+          "ref": "x",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "nx",
+          "hyp": "nkx",
+          "count": 1
+        }
+      ]
+    },
+    "zul": {
+      "wer": 0.359613,
+      "cer": 0.069556,
+      "num_utterances": 60,
+      "is_click_language": true,
+      "click_cluster_cer": 0.217391,
+      "click_place_cer": 0.065217,
+      "click_recall": 0.782609,
+      "click_precision": 0.8,
+      "ref_clicks": 46,
+      "hyp_clicks": 45,
+      "click_errors": {
+        "substitutions": 9,
+        "deletions": 1,
+        "insertions": 0
+      },
+      "top_confusions": [
+        {
+          "ref": "nc",
+          "hyp": "c",
+          "count": 1
+        },
+        {
+          "ref": "nc",
+          "hyp": "ngc",
+          "count": 1
+        },
+        {
+          "ref": "ch",
+          "hyp": "<DEL>",
+          "count": 1
+        },
+        {
+          "ref": "xh",
+          "hyp": "x",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "ngc",
+          "count": 1
+        },
+        {
+          "ref": "q",
+          "hyp": "x",
+          "count": 1
+        },
+        {
+          "ref": "gq",
+          "hyp": "q",
+          "count": 1
+        },
+        {
+          "ref": "c",
+          "hyp": "ch",
+          "count": 1
+        },
+        {
+          "ref": "q",
+          "hyp": "nc",
+          "count": 1
+        },
+        {
+          "ref": "gq",
+          "hyp": "qh",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "clean_16k": {
+    "wer": 0.294787,
+    "cer": 0.056453,
+    "num_utterances": 300
+  },
+  "runtime": {
+    "total_audio_sec": 3513.06,
+    "elapsed_sec": 3.91,
+    "rtf": 0.00111
+  },
+  "model_id": "checkpoints/stage3_v1.1_calibrated/best_model",
+  "backend": "ctc",
+  "manifest": "manifests/basis_parity_300.jsonl"
+}

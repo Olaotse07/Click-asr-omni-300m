@@ -1,0 +1,41 @@
+{
+  "overall": {
+    "wer": 0.175389,
+    "cer": 0.036565,
+    "num_utterances": 5607
+  },
+  "macro": {
+    "macro_wer": 0.175389,
+    "macro_cer": 0.036565,
+    "macro_click_cluster_cer": null,
+    "num_languages": 1
+  },
+  "per_language": {
+    "eng": {
+      "wer": 0.175389,
+      "cer": 0.036565,
+      "num_utterances": 5607,
+      "is_click_language": false,
+      "click_cluster_cer": null,
+      "click_place_cer": null,
+      "click_recall": null,
+      "click_precision": null,
+      "ref_clicks": 0,
+      "hyp_clicks": 0,
+      "top_confusions": []
+    }
+  },
+  "clean_16k": {
+    "wer": 0.175389,
+    "cer": 0.036565,
+    "num_utterances": 5607
+  },
+  "runtime": {
+    "total_audio_sec": 14283.72,
+    "elapsed_sec": 13.83,
+    "rtf": 0.00097
+  },
+  "model_id": "checkpoints/stage3_v1.1_calibrated/best_model",
+  "backend": "ctc",
+  "manifest": "manifests/nchlt_eng_test.jsonl"
+}
